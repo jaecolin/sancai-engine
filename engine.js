@@ -1,0 +1,1395 @@
+/* 從眼看人．看診引擎（病例內容不在這裡，由課程單元的貼上碼提供） */
+if(typeof CASE==="undefined"){document.body.innerHTML="<p style=\"padding:2em;font-size:18px\">請從線上課程的單元頁面進入。</p>";throw new Error("no case");}
+document.body.insertAdjacentHTML("afterbegin","\n<header>\n  <h1>從眼看人．完整看診試玩</h1>\n  <button id=\"btnCall\"></button>\n  <button id=\"btnReset\">重來</button>\n  <span class=\"tip\">主角：</span><button id=\"gM\" class=\"on\">男醫師</button><button id=\"gF\">女醫師</button>\n  <label class=\"tip\"><input type=\"checkbox\" id=\"easy\" checked> 入門提示</label>\n</header>\n<p class=\"rotate-tip\">手機橫放，畫面會大一些。</p>\n\n<div class=\"stage\" id=\"stage\">\n  <div class=\"fig\" id=\"pat\"><img id=\"patImg\" src=\"\" alt=\"\" title=\"望神：看他的神情\"></div>\n  <div class=\"fig\" id=\"doc\"><img id=\"docImg\" src=\"img/doc-m-a.webp\" alt=\"醫師\"></div>\n\n  <svg class=\"desk\" viewBox=\"0 0 1280 238\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n    <defs>\n      <filter id=\"wc\" x=\"-5%\" y=\"-5%\" width=\"110%\" height=\"110%\">\n        <feTurbulence type=\"fractalNoise\" baseFrequency=\".035\" numOctaves=\"3\" seed=\"4\" result=\"n\"/>\n        <feDisplacementMap in=\"SourceGraphic\" in2=\"n\" scale=\"3\"/>\n      </filter>\n      <filter id=\"grain\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".9\" numOctaves=\"2\" seed=\"2\"/><feColorMatrix values=\"0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .18 0\"/><feComposite in2=\"SourceGraphic\" operator=\"in\"/></filter>\n      <linearGradient id=\"top\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#c79c6a\"/><stop offset=\"1\" stop-color=\"#b48756\"/></linearGradient>\n      <linearGradient id=\"front\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8e6740\"/><stop offset=\"1\" stop-color=\"#6c4c2e\"/></linearGradient>\n    </defs>\n    <g filter=\"url(#wc)\">\n      <path d=\"M20 8 L1260 8 L1280 46 L0 46 Z\" fill=\"url(#top)\" stroke=\"#5e4429\" stroke-width=\"2\"/>\n      <rect x=\"0\" y=\"46\" width=\"1280\" height=\"192\" fill=\"url(#front)\" stroke=\"#5e4429\" stroke-width=\"2\"/>\n      <path d=\"M0 46 L1280 46\" stroke=\"#e0bf90\" stroke-width=\"3\" opacity=\".6\"/>\n      <rect x=\"0\" y=\"0\" width=\"1280\" height=\"238\" fill=\"#000\" filter=\"url(#grain)\" opacity=\".55\"/>\n      <path d=\"M560 22 L760 22 L770 36 L552 36 Z\" fill=\"#e8e6e1\" stroke=\"#77736b\" stroke-width=\"1.5\"/>\n      <path d=\"M565 26 L757 26 M562 30 L762 30\" stroke=\"#b5b1a8\" stroke-width=\"1\"/>\n      <path d=\"M940 10 L964 10 L961 34 L943 34 Z\" fill=\"#dfe7e3\" stroke=\"#6f7f78\" stroke-width=\"1.5\"/>\n      <rect x=\"250\" y=\"4\" width=\"20\" height=\"28\" rx=\"3\" fill=\"#7a5a3a\" stroke=\"#4d3824\"/>\n      <path d=\"M255 4 L252 -14 M262 4 L265 -16\" stroke=\"#2f2a24\" stroke-width=\"2\"/>\n    </g>\n  </svg>\n\n  <!-- 脈診包 -->\n  <button class=\"prop\" id=\"propPulse\" aria-label=\"脈診包\"><span class=\"lbl\">脈診包</span>\n    <svg viewBox=\"0 0 130 40\" preserveAspectRatio=\"none\">\n      <ellipse cx=\"65\" cy=\"35\" rx=\"62\" ry=\"5\" fill=\"#000\" opacity=\".22\"/>\n      <path d=\"M6 30 Q4 12 20 9 L110 9 Q126 12 124 30 Q122 37 108 37 L22 37 Q8 37 6 30Z\" fill=\"#3e5a8a\" stroke=\"#22365a\" stroke-width=\"2\"/>\n      <path d=\"M14 14 Q65 4 116 14\" fill=\"none\" stroke=\"#6f8fc0\" stroke-width=\"3\" opacity=\".7\"/>\n      <path d=\"M12 31 L118 31\" stroke=\"#a9bfe0\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\" opacity=\".8\"/>\n      <rect x=\"54\" y=\"17\" width=\"22\" height=\"9\" rx=\"2\" fill=\"#c9a25a\" opacity=\".85\"/>\n    </svg>\n  </button>\n  <!-- 筆燈 -->\n  <button class=\"prop\" id=\"propLight\" aria-label=\"筆燈\"><span class=\"lbl\">筆燈</span>\n    <svg viewBox=\"0 0 120 14\" preserveAspectRatio=\"none\">\n      <g transform=\"rotate(-4 60 7)\">\n        <ellipse cx=\"60\" cy=\"12\" rx=\"56\" ry=\"2.4\" fill=\"#000\" opacity=\".25\"/>\n        <rect x=\"8\" y=\"3\" width=\"98\" height=\"7\" rx=\"3.5\" fill=\"#cfd5da\" stroke=\"#6c757d\" stroke-width=\"1\"/>\n        <rect x=\"8\" y=\"3\" width=\"98\" height=\"2.4\" rx=\"1.2\" fill=\"#fff\" opacity=\".7\"/>\n        <rect x=\"96\" y=\"2.4\" width=\"12\" height=\"8.2\" rx=\"2\" fill=\"#8b949c\" stroke=\"#5a6168\" stroke-width=\".8\"/>\n        <circle cx=\"110\" cy=\"6.5\" r=\"2.4\" fill=\"#fff6c8\" stroke=\"#c9b55a\" stroke-width=\".8\"/>\n        <rect x=\"20\" y=\"1\" width=\"34\" height=\"2.2\" rx=\"1\" fill=\"#9aa3aa\"/>\n      </g>\n    </svg>\n  </button>\n\n  <div class=\"mon\" id=\"monF\" title=\"門診系統：病歷、四診紀錄、診斷、開處方\">\n    <div class=\"scr\" id=\"monFscr\"><div class=\"his-mini off\" id=\"hisMini\"><div class=\"bar\">門診系統</div>等待叫號</div></div>\n    <div class=\"stand n\"></div><div class=\"stand b\"></div>\n  </div>\n  <div class=\"mon\" id=\"monV\" title=\"影像報告\">\n    <div class=\"scr\" id=\"monVscr\"><div class=\"img-mini off\" id=\"imgMini\"><canvas id=\"miniFundus\" width=\"800\" height=\"800\"></canvas><span>影像 0 份</span></div></div>\n    <div class=\"stand n\"></div><div class=\"stand b\"></div>\n  </div>\n\n  <div class=\"hud\" id=\"hud\"></div>\n\n  <div class=\"qmenu\" id=\"qmenu\"></div>\n  <div class=\"dlg\" id=\"dlg\"><span class=\"who sys\" id=\"who\">系統</span><span id=\"line\"></span>\n    <div class=\"acts\" id=\"acts\" hidden></div><span class=\"more\" id=\"more\" hidden>點一下繼續 ▸</span></div>\n\n  <div class=\"fade\" id=\"fade\"></div>\n\n  <!-- 門診系統 -->\n  <div class=\"ovl\" id=\"ovlHIS\">\n    <div class=\"top\"><b>門診系統</b><span>｜看診中：<span id=\"caseWho\"></span></span>\n      <button data-his=\"rec\" class=\"on\">病歷</button><button data-his=\"sz\">四診紀錄</button><button data-his=\"bj\">病機板</button><button data-his=\"dx\">診斷</button><button data-his=\"rx\">處方</button>\n      <button class=\"x\" data-close>關閉 ✕</button></div>\n    <div class=\"body\"><div class=\"his\" id=\"hisFull\"></div></div>\n  </div>\n  <!-- 影像報告 -->\n  <div class=\"ovl\" id=\"ovlIMG\">\n    <div class=\"top\">\n      <b>影像報告</b>\n      <button data-tab=\"fundus\" class=\"on\">眼底攝影</button><button data-tab=\"oct\">黃斑部 OCT</button><button data-tab=\"rnfl\">神經纖維層</button><button data-tab=\"vf\">視野</button>\n      <span style=\"margin-left:10px\">眼別</span><button data-eye=\"OD\" class=\"on\">右 OD</button><button data-eye=\"OS\">左 OS</button>\n      <button class=\"x\" data-close>關閉 ✕</button>\n    </div>\n    <div class=\"body\" id=\"imgBody\"></div>\n  </div>\n  <!-- 脈診 -->\n  <div class=\"ovl paper\" id=\"ovlPulse\">\n    <div class=\"top\"><b>脈診包</b>\n      <button data-pt=\"pulse\" class=\"on\">把脈</button><button data-pt=\"neck\">按頸肩</button>\n      <button class=\"x\" data-close>關閉 ✕</button></div>\n    <div class=\"body\" id=\"pulseBody\"></div>\n  </div>\n  <!-- 筆燈 -->\n  <div class=\"ovl paper\" id=\"ovlLight\">\n    <div class=\"top\"><b>筆燈</b>\n      <button data-lt=\"tongue\" class=\"on\">看舌頭</button><button data-lt=\"eye\">看眼睛外觀</button>\n      <button class=\"x\" data-close>關閉 ✕</button></div>\n    <div class=\"body\" id=\"lightBody\"></div>\n  </div>\n  <!-- 望神 -->\n  <div class=\"ovl paper\" id=\"ovlShen\">\n    <div class=\"top\"><b>望神</b><button class=\"x\" data-close>關閉 ✕</button></div>\n    <div class=\"body\" id=\"shenBody\"></div>\n  </div>\n  <!-- 治療作戰 -->\n  <div class=\"ovl paper\" id=\"ovlBT\">\n    <div class=\"top\"><b>治療作戰：關卡路徑</b></div>\n    <div class=\"body\" id=\"btBody\"></div>\n  </div>\n  <!-- 師父講評 -->\n  <div class=\"ovl paper\" id=\"ovlReview\">\n    <div class=\"top\"><b>下班後．病歷室：師父講評</b><button id=\"again\">再看一次</button><button class=\"x\" data-close>關閉 ✕</button></div>\n    <div class=\"body\" id=\"reviewBody\"></div>\n  </div>\n</div>\n\n");
+document.title=CASE.title;
+document.getElementById("btnCall").textContent=CASE.call;
+document.getElementById("patImg").src="img/"+CASE.img; document.getElementById("patImg").alt=CASE.alt;
+document.getElementById("line").textContent="上午門診。按上方「"+CASE.call+"」。";
+document.getElementById("caseWho").textContent=CASE.who;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const IMG='img/';
+const SVGNS='http://www.w3.org/2000/svg';
+let gender='m';
+
+
+// 線索編號對照病例庫「線索」分頁（已審）。draft:true 表示這段文字是 AI 草稿。
+
+const LNAME={tian:'天',di:'地',ren:'人'};
+
+
+
+/* =================== 狀態 =================== */
+let S;
+function fresh(){
+  S={phase:'idle',asked:[],rec:[],clues:new Set(),
+     pulse:{tried:new Set(),hand:'L',pos:'關',depth:'中',pick:[],done:false},
+     neck:new Set(),
+     tongue:{view:'up',seenUnder:false,ans:{},done:false},
+     eye:{side:'OD',zones:new Set(),light:false,oblique:false,wheel:null},
+     shen:null, reports:new Set(),
+     dx:{wm:'',name:'',zx:'',fa:''},
+     bj:{place:{},sel:null,key:'',xing:[],wei:[],shi:''}, bt:null,
+     rx:{items:[],days:7,acu:new Set(),orders:new Set()},
+     hisTab:'rec', imgTab:'fundus', imgEye:'OD', lt:'tongue', pt:'pulse', result:null};
+}
+fresh();
+function addRec(cat,text,clue,draft){
+  if(S.rec.some(r=>r.text===text)) return;
+  S.rec.push({cat,text,clue,draft}); if(clue) S.clues.add(clue); hud();
+}
+
+/* =================== 主角 =================== */
+function setG(g){gender=g; $('#docImg').src=IMG+(g==='m'?'doc-m-a.webp':'doc-f-a.webp'); $('#gM').classList.toggle('on',g==='m'); $('#gF').classList.toggle('on',g==='f');}
+$('#gM').onclick=()=>setG('m'); $('#gF').onclick=()=>setG('f');
+
+/* =================== 進度列 =================== */
+function hud(){
+  if(S.day2){ dayHud(); return; }
+  if(S.phase==='idle'){ $('#hud').innerHTML=''; return; }
+  const w=(S.shen?1:0)+(S.tongue.done?1:0)+(S.eye.wheel?1:0);
+  const items=[
+    ['望 '+w+'/3', w===3],
+    ['聞', S.rec.some(r=>r.cat==='聞')],
+    ['問 '+S.asked.filter(id=>!QS.find(q=>q.id===id).free).length+'/'+BUDGET, S.asked.length>=5],
+    ['切', S.pulse.done && S.neck.size>0],
+    ['報告 '+S.reports.size+'/4', S.reports.size===4],
+    ['病機板', bjDone()],
+    ['作戰', !!(S.bt&&S.bt.done)],
+    ['處方', !!S.result]];
+  $('#hud').innerHTML=items.map(([t,ok])=>`<span class="${ok?'ok':''}">${t}</span>`).join('');
+  $('#propPulse').classList.toggle('done',S.pulse.done);
+  $('#propLight').classList.toggle('done',S.tongue.done&&!!S.eye.wheel);
+}
+
+/* =================== 對話 =================== */
+let queue=[], onDone=null;
+function talk(lines,done){ queue=lines.slice(); onDone=done||null; $('#acts').hidden=true; $('#qmenu').classList.remove('show'); nextLine(); }
+function nextLine(){
+  if(!queue.length){ $('#more').hidden=true; const f=onDone; onDone=null; if(f) f(); return; }
+  const s=queue.shift();
+  const w=$('#who'); w.className='who '+({pat:'pat',sys:'sys',mas:'mas'}[s.who]||'');
+  w.textContent={pat:S.patName||CASE.alt,sys:'系統',mas:'師父',doc:'你'}[s.who];
+  $('#line').innerHTML=(s.q?`<span class="q">你：「${s.q}」</span>`:'')+s.t;
+  if(s.face) $('#patImg').src=IMG+s.face+'.webp';
+  if(s.act) s.act();
+  $('#more').hidden=false;
+}
+$('#dlg').onclick=e=>{ if(e.target.closest('button')) return; if(!$('#more').hidden) nextLine(); };
+
+function freeMode(msg){
+  S.phase='free'; $('#stage').classList.add('free'); $('#pat').classList.add('free');
+  const w=$('#who'); w.className='who sys'; w.textContent='系統';
+  $('#line').innerHTML=msg||'你想先做什麼？問話、把脈、看舌看眼、看報告，順序自己決定。問完到前方螢幕開處方。';
+  $('#more').hidden=true;
+  $('#acts').innerHTML=`<button class="go" data-a="ask">問診（剩 ${BUDGET-S.asked.filter(id=>!QS.find(q=>q.id===id).free).length} 題）</button>
+    <button data-a="pulse">把脈、按頸肩</button><button data-a="light">筆燈：看舌、看眼</button><button data-a="shen">望神</button>
+    <button data-a="img">看影像報告</button><button data-a="his">門診系統．開處方</button>`;
+  $('#acts').hidden=false; hud();
+}
+$('#acts').onclick=e=>{ const b=e.target.closest('button'); if(!b||!b.dataset.a) return;
+  ({ask:openQ,pulse:openPulse,light:openLight,shen:openShen,img:openImg,his:openHIS})[b.dataset.a](); };
+
+/* 問診選單 */
+function openQ(){
+  const left=BUDGET-S.asked.filter(id=>!QS.find(q=>q.id===id).free).length;
+  const groups=['主訴','人','地','天','聞'];
+  const cls={人:'ren',地:'di',天:'tian'};
+  $('#qmenu').innerHTML=`<h4><span>問診：還能問 ${left} 題（看診時間有限，挑重點問）</span><button id="qx" style="font-size:13px;padding:2px 10px">收起</button></h4>`+
+    groups.map(g=>`<div class="qgrp"><b class="${cls[g]||''}">${g}</b>${QS.filter(q=>q.g===g).map(q=>{
+      const asked=S.asked.includes(q.id), dis=asked||(!q.free&&left<=0);
+      return `<button data-q="${q.id}" class="${asked?'asked':''}" ${dis?'disabled':''}>${q.q}</button>`;}).join('')}</div>`).join('');
+  $('#qmenu').classList.add('show');
+  $('#qx').onclick=()=>$('#qmenu').classList.remove('show');
+  $$('#qmenu [data-q]').forEach(b=>b.onclick=()=>ask(b.dataset.q));
+}
+function ask(id){
+  const q=QS.find(x=>x.id===id); S.asked.push(id);
+  if(q.clue) addRec('問',CLUES[q.clue].t,q.clue); else addRec(q.rec,q.note,null,q.draft);
+  if(id==='habit') addRec('問','自述脖子肩膀硬',null);
+  const face = ['mood','family','people'].includes(id)?'p-wen-s-a':'p-wen-s-n-a';
+  talk([{who:q.free?'sys':'pat',q:q.free?null:q.q,t:q.a+(q.draft?'<span style="font-size:.7em;color:#a9822f">（AI草稿）</span>':''),face}],()=>{ freeMode(); openQ(); });
+}
+
+/* =================== 叫號與開場 =================== */
+
+$('#btnCall').onclick=()=>{
+  if(S.phase!=='idle') return;
+  S.phase='walk'; const p=$('#pat'); p.className='fig walk'; $('#patImg').src=IMG+CASE.img;
+  talk([OPEN[0]]); $('#more').hidden=true;
+  setTimeout(()=>{ p.className='fig seated'; talk(OPEN.slice(1),()=>{ freeMode(); $('#propPulse svg').classList.add('hintglow'); $('#propLight svg').classList.add('hintglow'); }); },2700);
+};
+$('#btnReset').onclick=()=>{
+  fresh(); $('#pat').className='fig'; $('#stage').classList.remove('free');
+  $('#hisMini').classList.add('off'); $('#imgMini').classList.add('off');
+  $('#hisMini').innerHTML='<div class="bar">門診系統</div>等待叫號'; $('#imgMini span').textContent='影像 0 份';
+  $('#monFscr').classList.remove('glow'); $('#monVscr').classList.remove('glow');
+  $$('.ovl').forEach(o=>o.classList.remove('show')); $('#qmenu').classList.remove('show');
+  $$('.prop svg').forEach(s=>s.classList.remove('hintglow'));
+  queue=[]; onDone=null; $('#acts').hidden=true; $('#more').hidden=true; NEED=NEED1; AVOID.清熱.max=3; $('#patImg').src=IMG+CASE.img;
+  $('#who').className='who sys'; $('#who').textContent='系統'; $('#line').textContent='上午門診。按上方「'+CASE.call+'」。'; hud();
+};
+function lightUp(){
+  const c=CASES.glaucoma;
+  $('#hisMini').classList.remove('off');
+  $('#hisMini').innerHTML=`<div class="bar">門診系統．看診中</div>${CASE.mini}<br>視力 ${c.his.va}<br>眼壓 <b style="color:#ff9d8f">${c.his.iop}</b> mmHg`;
+  $('#imgMini').classList.remove('off'); $('#imgMini span').textContent='影像 4 份';
+  REPORT_READY.then(()=>drawFundus($('#miniFundus'),{...c.fu,eye:'OD',seed:21}));
+  $('#monFscr').classList.add('glow'); $('#monVscr').classList.add('glow');
+}
+function canAct(){ return S.phase==='free'; }
+$$('[data-close]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); b.closest('.ovl').classList.remove('show'); stopPulse(); hud(); if(S.phase==='free'&&!queue.length&&$('#more').hidden) freeMode(); });
+
+/* =================== 影像報告 =================== */
+
+const fundusCache={};
+function caseOpt(part){const c=CASES.glaucoma; return S.imgEye==='OD'?c[part]:(c[part+'OS']||c[part]);}
+function getFundus(){ const k=S.imgEye; if(fundusCache[k]) return fundusCache[k];
+  const cv=document.createElement('canvas'); drawFundus(cv,{...caseOpt('fu'),eye:k,seed:k==='OD'?21:34}); return fundusCache[k]=cv; }
+function renderImg(){
+  const b=$('#imgBody'); b.innerHTML=''; const c=CASES.glaucoma, tab=S.imgTab, eye=S.imgEye;
+  S.reports.add(tab); addRec('報告',REP_NOTE[tab]);
+  const wrap=document.createElement('div'); wrap.style.cssText='display:flex;flex-direction:column;gap:10px;align-items:center';
+  if(tab==='fundus'){ const f=getFundus(); const cv=document.createElement('canvas'); cv.width=800; cv.height=800; cv.getContext('2d').drawImage(f,0,0); cv.style.width='min(560px,100%)'; wrap.appendChild(cv); }
+  if(tab==='oct'){ const cv=document.createElement('canvas'); const t=drawOCT(cv,{...caseOpt('oct'),eye,seed:eye==='OD'?7:9},getFundus()); cv.style.width='min(1000px,100%)'; wrap.appendChild(cv);
+    const m=document.createElement('canvas'); drawETDRS(m,t,eye); m.style.width='240px'; wrap.appendChild(m); }
+  if(tab==='rnfl'){ const cv=document.createElement('canvas'); drawRNFL(cv,c.rn.od,c.rn.os); cv.style.width='min(1000px,100%)'; cv.style.background='#fff'; wrap.appendChild(cv); }
+  if(tab==='vf'){ const cv=document.createElement('canvas'); drawVF(cv,{...caseOpt('vf'),eye,seed:eye==='OD'?3:4}); cv.style.width='min(760px,100%)'; cv.style.background='#fff'; wrap.appendChild(cv); }
+  b.appendChild(wrap);
+  const n=document.createElement('div'); n.className='note';
+  n.innerHTML=`<b>這份報告記進四診紀錄：</b><br>${REP_NOTE[tab]}<br><br><small>完整判讀重點在講評時由師父說明。病例是虛構的；影像底圖取自公開資料集的正常眼（CC BY 4.0），病變由程式加上。</small>`;
+  b.appendChild(n); hud();
+}
+$$('[data-tab]').forEach(bt=>bt.onclick=()=>{S.imgTab=bt.dataset.tab; $$('[data-tab]').forEach(z=>z.classList.toggle('on',z===bt)); renderImg();});
+$$('[data-eye]').forEach(bt=>bt.onclick=()=>{S.imgEye=bt.dataset.eye; $$('[data-eye]').forEach(z=>z.classList.toggle('on',z===bt)); renderImg();});
+function openImg(){ if($('#imgMini').classList.contains('off')) return; $('#ovlIMG').classList.add('show'); renderImg(); $('#monVscr').classList.remove('glow'); }
+$('#monV').onclick=openImg;
+
+/* =================== 望神 =================== */
+
+function openShen(){ if(!canAct()) return; $('#ovlShen').classList.add('show'); renderShen(); }
+function renderShen(){
+  const done=!!S.shen;
+  $('#shenBody').innerHTML=`<div class="pane">
+   <div class="card"><h3>你仔細看他</h3><img src="${IMG}${CASE.img}" style="width:100%;max-width:360px;display:block;margin:0 auto;background:#efe6d6;border-radius:8px">
+     <p>他說話條理分明，可是眼神常往下避開。眉頭一直鎖著，說到工作時肩膀不自覺聳起來。問他累不累，他笑一笑說「習慣了」。</p></div>
+   <div class="card"><h3>他的神光屬於哪一種？</h3>
+     ${SG.map(o=>`<button class="opt ${done?(o.k==='suo'?'right':(S.shen===o.k?'wrong':'')):''}" data-sg="${o.k}" ${done?'disabled':''}>${o.t}<small>${o.sub}</small></button>`).join('')}
+     ${done?`<div class="fb ${S.shen==='suo'?'ok':'no'}">視線閃避、思慮過重、把情緒壓著不說，是神光內縮。病機多是情志壓抑、氣鬱，心神被封住。這條線索指向「人」。</div><p class="tip">神光五態出自〈林佑彥醫師．神光觀點〉整理筆記</p>`:''}
+   </div></div>`;
+  $$('#shenBody [data-sg]').forEach(b=>b.onclick=()=>{ S.shen=b.dataset.sg; addRec('望',CLUES.W10.t,'W10'); renderShen(); hud(); });
+}
+$('#patImg').onclick=()=>{ if($('#pat').classList.contains('free')) openShen(); };
+
+/* =================== 脈診包 =================== */
+
+
+
+
+const PNAMES=['浮','沉','遲','數','滑','澀','弦','細'];
+let raf=null, t0=0;
+function openPulse(){ if(!canAct()) return; $('#propPulse svg').classList.remove('hintglow'); $('#ovlPulse').classList.add('show'); renderPulse(); }
+$('#propPulse').onclick=openPulse;
+$$('[data-pt]').forEach(b=>b.onclick=()=>{ S.pt=b.dataset.pt; $$('[data-pt]').forEach(z=>z.classList.toggle('on',z===b)); renderPulse(); });
+function wristSVG(){
+  const P=S.pulse, mir=P.hand==='R';
+  const X={寸:205,關:265,尺:325};
+  const fr=r=>({浮:9,中:13,沉:17}[P.depth]);
+  return `<svg viewBox="0 0 600 260" style="width:100%;background:#efe6d6;border-radius:8px">
+   <g ${mir?'transform="translate(600,0) scale(-1,1)"':''}>
+    <rect x="150" y="170" width="300" height="56" rx="18" fill="#3e5a8a" stroke="#22365a" stroke-width="3"/>
+    <path d="M160 214 L440 214" stroke="#a9bfe0" stroke-dasharray="6 4" stroke-width="2"/>
+    <path d="M140 120 L600 110 L600 196 L140 190 Z" fill="#e8c4a2" stroke="#b98d68" stroke-width="2"/>
+    <path d="M40 112 Q30 150 44 196 L150 194 L150 116 Z" fill="#e8c4a2" stroke="#b98d68" stroke-width="2"/>
+    ${[0,1,2,3].map(i=>`<rect x="${-8+i*0}" y="${118+i*19}" width="58" height="16" rx="8" fill="#e8c4a2" stroke="#b98d68" stroke-width="2"/>`).join('')}
+    <path d="M150 128 Q156 155 150 186" fill="none" stroke="#c89c78" stroke-width="2"/>
+    <path d="M250 122 Q268 112 290 121" fill="none" stroke="#c89c78" stroke-width="2"/>
+    <path d="M180 150 C260 146 380 150 600 146" fill="none" stroke="#b07a8a" stroke-width="3" opacity=".35"/>
+    ${Object.entries(X).map(([k,x])=>`<g class="posdot" data-pos="${k}">
+       <circle cx="${x}" cy="150" r="22" fill="${P.pos===k?'rgba(79,130,121,.25)':'rgba(255,255,255,.01)'}" stroke="${P.pos===k?'#4f8279':'#9a8a76'}" stroke-width="2" stroke-dasharray="${P.pos===k?'0':'4 3'}"/>
+       ${P.pos===k?`<circle class="finger" id="fing" cx="${x}" cy="150" r="${fr()}" fill="#f3dcc6" stroke="#8a6a50" stroke-width="2"/>`:''}
+     </g>`).join('')}
+   </g>
+   ${Object.entries(X).map(([k,x])=>`<text x="${mir?600-x:x}" y="100" text-anchor="middle" font-size="18" fill="#2f2a24">${k}</text>`).join('')}
+   <text x="${mir?560:40}" y="40" text-anchor="${mir?'end':'start'}" font-size="16" fill="#6b6157">${mir?'右手（掌心向上）':'左手（掌心向上）'}</text>
+  </svg>`;
+}
+function renderPulse(){
+  stopPulse();
+  if(S.pt==='neck'){ renderNeck(); return; }
+  const P=S.pulse; P.tried.add(P.hand+P.pos+P.depth);
+  $('#pulseBody').innerHTML=`<div class="pane">
+   <div class="card">
+     <div class="row" style="margin-bottom:6px"><b>手：</b><button data-hand="L" class="${P.hand==='L'?'on':''}">左手</button><button data-hand="R" class="${P.hand==='R'?'on':''}">右手</button>
+       <b style="margin-left:10px">指力：</b>${['浮','中','沉'].map(d=>`<button data-dep="${d}" class="${P.depth===d?'on':''}">${d}（${{浮:'輕按',中:'中按',沉:'重按'}[d]}）</button>`).join('')}</div>
+     ${wristSVG()}
+     <canvas id="pulseCv" width="640" height="150"></canvas>
+     <p id="feel" style="margin:6px 0 0"></p>
+     <p class="tip">點手腕上的寸、關、尺換位置，再換指力。左右手、三部、三種指力都摸摸看。</p>
+   </div>
+   <div class="card"><h3>你摸到的是什麼脈？（最多選兩個）</h3>
+     <div class="row">${PNAMES.map(n=>`<button data-pn="${n}" class="${P.pick.includes(n)?'on':''}" ${P.done?'disabled':''}>${n}</button>`).join('')}</div>
+     <div class="row" style="margin-top:8px"><button id="pOK" ${P.done||!P.pick.length?'disabled':''}>記進病歷</button><span class="tip">已摸 ${P.tried.size} 處</span></div>
+     ${P.done?pulseFB():''}
+     <div class="teach">脈診在遊戲裡用「波形＋觸感描述」表現，實際手感只能在臨床練。弦脈：端直以長，如按琴弦。</div>
+     <p class="draft">觸感描述為 AI 草稿；「脈弦」取自病例庫已審線索 W09。</p>
+   </div></div>`;
+  $$('#pulseBody [data-hand]').forEach(b=>b.onclick=()=>{P.hand=b.dataset.hand; renderPulse();});
+  $$('#pulseBody [data-dep]').forEach(b=>b.onclick=()=>{P.depth=b.dataset.dep; renderPulse();});
+  $$('#pulseBody [data-pos]').forEach(g=>g.onclick=()=>{P.pos=g.dataset.pos; renderPulse();});
+  $$('#pulseBody [data-pn]').forEach(b=>b.onclick=()=>{ const n=b.dataset.pn; const i=P.pick.indexOf(n);
+    if(i>=0) P.pick.splice(i,1); else { if(P.pick.length>=2) P.pick.shift(); P.pick.push(n); } renderPulse(); });
+  $('#pOK').onclick=()=>{ P.done=true; addRec('切','脈：'+P.pick.join('、')+(P.pick.includes('弦')?'':'（你的判斷）'), P.pick.includes('弦')?'W09':null); renderPulse(); hud(); };
+  $('#feel').textContent=POS_FEEL[P.hand][P.pos]+PULSE_FEEL[P.depth];
+  startPulse();
+}
+function pulseFB(){
+  const p=S.pulse.pick, ok=p.length===1&&p[0]==='弦', part=p.includes('弦')&&!ok;
+  return `<div class="fb ${ok?'ok':part?'info':'no'}">${ok?'對，脈弦。':part?'弦是對的；另一個不太準。':'不是。'}端直而長、如按琴弦，左關最明顯：弦脈主肝鬱氣滯。${p.includes('澀')?'他舌下青筋粗，有瘀，但脈還沒有到澀（往來艱澀、如刀刮竹）。':''}${p.includes('數')?'跳動速度約每分鐘七十多下，不算數。':''}</div>`;
+}
+function wave(ph){ // 弦脈：上升快、頂部寬而平、重搏波不明顯
+  if(ph<.1) return Math.sin(ph/.1*Math.PI/2);
+  if(ph<.42) return 1-(ph-.1)*.55;
+  if(ph<.62) return (1-.32*.55)*(1-(ph-.42)/.2)+.08*((ph-.42)/.2);
+  if(ph<.7) return .08+.04*Math.sin((ph-.62)/.08*Math.PI);
+  return .08*(1-(ph-.7)/.3);
+}
+function startPulse(){
+  const cv=$('#pulseCv'); if(!cv) return; const g=cv.getContext('2d'), P=S.pulse;
+  const amp=AMP[P.depth]*PAMP[P.pos]*HAMP[P.hand], per=60/74; t0=performance.now();
+  const W=cv.width,H=cv.height, pxs=110; // 每秒 110 px
+  function fr(now){
+    const t=(now-t0)/1000; g.clearRect(0,0,W,H);
+    g.strokeStyle='#e6dccb'; g.lineWidth=1; for(let x=0;x<W;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}
+    g.beginPath(); g.strokeStyle='#b5523b'; g.lineWidth=2.4;
+    for(let x=0;x<W;x++){ const tt=t-(W-x)/pxs; const ph=((tt%per)+per)%per/per; const y=H-18-wave(ph)*amp*(H-40)+Math.sin(tt*31)*.6;
+      x?g.lineTo(x,y):g.moveTo(x,y); }
+    g.stroke();
+    const ph=(t%per)/per, f=document.getElementById('fing');
+    if(f) f.setAttribute('transform',`translate(0,${-wave(ph)*amp*3})`);
+    raf=requestAnimationFrame(fr);
+  }
+  raf=requestAnimationFrame(fr);
+}
+function stopPulse(){ if(raf) cancelAnimationFrame(raf); raf=null; }
+
+function renderNeck(){
+  $('#pulseBody').innerHTML=`<div class="pane"><div class="card"><h3>請他轉過身，你按他的頸肩</h3>
+    <div class="row">${NECK.map(n=>`<button data-nk="${n.k}" class="${S.neck.has(n.k)?'on':''}">${n.n}</button>`).join('')}</div>
+    <div id="neckOut" style="margin-top:10px">${[...S.neck].map(k=>'<p>・'+NECK.find(n=>n.k===k).t+'</p>').join('')||'<p class="tip">點上面的按鈕。</p>'}</div>
+    <p class="draft">觸診描述為 AI 草稿；「頸肩硬得像板子」取自已審線索 W04。</p></div>
+    <div class="card"><div class="teach">頸部是關卡路徑上氣血上送眼睛的一關。頸肩卡住，屬病位；它在治療時決定你要不要先開這一關。</div></div></div>`;
+  $$('#pulseBody [data-nk]').forEach(b=>b.onclick=()=>{ S.neck.add(b.dataset.nk); addRec('切',CLUES.W04.t,'W04'); renderNeck(); hud(); });
+}
+
+/* =================== 筆燈：舌與眼 =================== */
+function openLight(){ if(!canAct()) return; $('#propLight svg').classList.remove('hintglow'); $('#ovlLight').classList.add('show'); renderLight(); }
+$('#propLight').onclick=openLight;
+$$('[data-lt]').forEach(b=>b.onclick=()=>{ S.lt=b.dataset.lt; $$('[data-lt]').forEach(z=>z.classList.toggle('on',z===b)); renderLight(); });
+function bindTorch(view){
+  const mv=e=>{ const r=view.getBoundingClientRect(); const p=e.touches?e.touches[0]:e;
+    view.style.setProperty('--x',((p.clientX-r.left)/r.width*100)+'%'); view.style.setProperty('--y',((p.clientY-r.top)/r.height*100)+'%'); };
+  view.addEventListener('mousemove',mv); view.addEventListener('touchmove',mv,{passive:true}); view.addEventListener('mousedown',mv);
+}
+function renderLight(){ S.lt==='tongue'?renderTongue():renderEye(); }
+
+function tongueSVG(under){
+  
+  const pap=(()=>{ let s=7,o=''; const r=()=>(s=(s*9301+49297)%233280)/233280;
+    for(let i=0;i<260;i++){ const x=125+r()*150, y=112+r()*140; const dx=(x-200)/80, dy=(y-180)/90; if(dx*dx+dy*dy>1) continue;
+      o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1+r()*1.3).toFixed(1)}" fill="${r()<.15?'#7d3550':'#c27884'}" opacity=".55"/>`; } return o; })();
+  const face=`<rect width="400" height="300" fill="#dcb595"/><ellipse cx="200" cy="40" rx="120" ry="40" fill="#cfa585" opacity=".6"/>`;
+  if(!under) return `<svg viewBox="0 0 400 300">${face}
+    <defs><radialGradient id="tg" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#a3555f"/><stop offset=".7" stop-color="#934a5b"/><stop offset="1" stop-color="#7a3a52"/></radialGradient>
+    <filter id="bl"><feGaussianBlur stdDeviation="5"/></filter></defs>
+    <ellipse cx="200" cy="100" rx="128" ry="46" fill="#2a0f10"/>
+    <path d="M76 96 Q200 40 324 96 Q200 70 76 96Z" fill="#b86a62"/>
+    <rect x="128" y="62" width="144" height="16" rx="6" fill="#f4efe4"/>
+    <path class="zone" data-tz="body" d="M112 108 C112 70 288 70 288 108 C292 200 252 268 200 272 C148 268 108 200 112 108Z" fill="url(#tg)"/>
+    <g pointer-events="none">${pap}</g>
+    <g class="zone" data-tz="coat" filter="url(#bl)" opacity=".26"><ellipse cx="200" cy="140" rx="52" ry="32" fill="#f6f1ea"/><ellipse cx="200" cy="176" rx="34" ry="26" fill="#f6f1ea"/></g>
+    <path d="M200 100 L200 236" stroke="#6e2f45" stroke-width="2" opacity=".45" pointer-events="none"/>
+    <path d="M70 104 Q200 156 330 104 Q330 128 300 132 Q200 120 100 132 Q70 128 70 104Z" fill="#b86a62" opacity=".0"/>
+    <path d="M80 112 Q66 140 92 150 Q118 124 112 108" fill="#b86a62"/><path d="M320 112 Q334 140 308 150 Q282 124 288 108" fill="#b86a62"/>
+  </svg>`;
+  return `<svg viewBox="0 0 400 300">${face}
+    <defs><linearGradient id="ug" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b86f84"/><stop offset="1" stop-color="#cf8c98"/></linearGradient>
+    <filter id="bl2"><feGaussianBlur stdDeviation="1.2"/></filter></defs>
+    <ellipse cx="200" cy="150" rx="140" ry="100" fill="#2a0f10"/>
+    <path d="M60 140 Q200 40 340 140 Q200 70 60 140Z" fill="#b86a62"/>
+    <path class="zone" data-tz="under" d="M120 92 Q200 56 280 92 Q292 150 262 196 Q200 214 138 196 Q108 150 120 92Z" fill="url(#ug)"/>
+    <path d="M138 200 Q200 226 262 200 Q250 238 200 244 Q150 238 138 200Z" fill="#c9857c"/>
+    <path d="M200 112 L200 204" stroke="#d98fa0" stroke-width="4" opacity=".55" pointer-events="none"/>
+    <g class="zone" data-tz="veins" fill="none" stroke-linecap="round" filter="url(#bl2)">
+      <path d="M178 200 C170 180 182 166 172 148 C164 132 176 118 168 100" stroke="#3d2350" stroke-width="11"/>
+      <path d="M222 200 C230 180 218 166 228 148 C236 132 224 118 232 100" stroke="#3d2350" stroke-width="11"/>
+      <path d="M172 160 q-16 -6 -22 -20 M230 150 q16 -4 24 -18 M176 120 q-12 -2 -18 -12" stroke="#4a2a5c" stroke-width="4"/>
+      <path d="M176 198 C168 180 180 166 170 148" stroke="#6b4a80" stroke-width="3" opacity=".6"/>
+    </g>
+    <path d="M60 160 Q200 270 340 160 Q200 236 60 160Z" fill="#b86a62"/>
+  </svg>`;
+}
+
+
+function renderTongue(){
+  const T=S.tongue, under=T.view==='under'; if(under) T.seenUnder=true;
+  $('#lightBody').innerHTML=`<div class="pane">
+   <div class="card">
+     <div class="row" style="margin-bottom:8px"><button data-tv="up" class="${!under?'on':''}">請他伸舌頭</button><button data-tv="under" class="${under?'on':''}">請他舌尖頂上顎（看舌下）</button></div>
+     <div class="view" id="tview">${tongueSVG(under)}<div class="torch"></div></div>
+     <p class="tip">移動滑鼠（手機用手指）就是筆燈的光。點舌頭各處看看。</p>
+     <div id="tz" class="fb info" style="display:none"></div>
+   </div>
+   <div class="card"><h3>你看到的舌象</h3>
+     ${Object.entries(TQ).map(([k,q])=>`<div style="margin:6px 0"><b>${q.n}</b><div class="row">${q.opts.map(o=>{
+        const cls=T.done?(o===q.right?'right':(T.ans[k]===o?'wrong':'')):(T.ans[k]===o?'on':'');
+        return `<button class="${cls}" data-tq="${k}" data-v="${o}" ${T.done?'disabled':''} style="font-size:13px">${o}</button>`;}).join('')}</div></div>`).join('')}
+     <button id="tOK" ${T.done||Object.keys(T.ans).length<3||!T.seenUnder?'disabled':''}>記進病歷</button>
+     ${!T.seenUnder&&!T.done?'<span class="tip">　記得也看舌下</span>':''}
+     ${T.done?`<div class="fb ${['se','tai','xia'].every(k=>T.ans[k]===TQ[k].right)?'ok':'no'}">舌質偏暗，苔薄白，舌下青筋粗：氣滯日久，已經兼了瘀。這一點決定你的方子要不要加活血的藥。</div>`:''}
+     <div class="teach">舌象在螢幕上會受顏色顯示影響，遊戲裡的顏色只是示意。看舌要在自然光或固定色溫的燈下。</div>
+   </div></div>`;
+  bindTorch($('#tview'));
+  if(under) T.seenUnder=true;
+  $$('#lightBody [data-tv]').forEach(b=>b.onclick=()=>{T.view=b.dataset.tv; renderTongue();});
+  $$('#lightBody [data-tz]').forEach(z=>z.addEventListener('click',()=>{ const o=$('#tz'); o.style.display='block'; o.textContent=TZ[z.dataset.tz]; }));
+  $$('#lightBody [data-tq]').forEach(b=>b.onclick=()=>{T.ans[b.dataset.tq]=b.dataset.v; renderTongue();});
+  const ok=$('#tOK'); if(ok) ok.onclick=()=>{ T.done=true;
+    const right=['se','tai','xia'].every(k=>T.ans[k]===TQ[k].right);
+    addRec('望','舌：'+T.ans.se+'，苔'+T.ans.tai+'，舌下'+T.ans.xia, right?'W08':null);
+    renderTongue(); hud(); };
+}
+
+
+
+const WHEELS=[['rou','肉輪'],['xue','血輪'],['qi','氣輪'],['feng','風輪'],['shui','水輪']];
+function eyeSVG(){
+  const ves=['M40,118 Q80,112 120,120','M44,140 Q86,136 128,128','M360,120 Q320,112 282,118','M356,138 Q318,140 276,130','M70,100 q20,8 40,6','M330,104 q-22,6 -40,4'];
+  const iris=[...Array(36)].map((_,i)=>{const a=i/36*Math.PI*2; return `<line x1="${200+Math.cos(a)*21}" y1="${125+Math.sin(a)*21}" x2="${200+Math.cos(a)*52}" y2="${125+Math.sin(a)*52}"/>`;}).join('');
+  return `<svg viewBox="0 0 400 250">
+   <defs><clipPath id="ec"><path d="M40,125 Q200,8 360,125 Q200,235 40,125Z"/></clipPath>
+    <radialGradient id="ig" cx="200" cy="125" r="56" gradientUnits="userSpaceOnUse"><stop offset=".35" stop-color="#5a3b22"/><stop offset=".8" stop-color="#3b2614"/><stop offset="1" stop-color="#22160b"/></radialGradient></defs>
+   <rect class="zone" data-ez="lid" width="400" height="250" fill="#e9cdb5"/>
+   <path d="M60,98 Q200,-10 340,98" fill="none" stroke="#a9775d" stroke-width="2" opacity=".6"/>
+   <g clip-path="url(#ec)">
+     <rect class="zone" data-ez="sclera" width="400" height="250" fill="#f8efe9"/>
+     <g fill="none" stroke="#c0392b" stroke-width="1.1" opacity=".5" pointer-events="none">${ves.map(d=>`<path d="${d}"/>`).join('')}</g>
+     <circle class="zone" data-ez="iris" cx="200" cy="125" r="56" fill="url(#ig)"/>
+     <g stroke="#7b5a3a" stroke-width="1" opacity=".55" pointer-events="none">${iris}</g>
+     <circle class="zone" data-ez="pupil" id="pupilC" cx="200" cy="125" r="16" fill="#0d0b0a" style="transition:r .28s"/>
+     <ellipse id="glareE" cx="184" cy="108" rx="9" ry="6" fill="#fff" opacity=".85" pointer-events="none"/>
+     <path d="M40,125 Q200,8 360,125 L360,125 Q200,36 40,125Z" fill="#000" opacity=".12" pointer-events="none"/>
+     <ellipse id="shadowN" cx="${S.eye.side==='OD'?168:232}" cy="125" rx="30" ry="50" fill="#000" opacity="0" pointer-events="none"/>
+   </g>
+   <path class="zone" data-ez="lowerMargin" d="M44,127 Q200,238 356,127" fill="none" stroke="#d99f8e" stroke-width="7" stroke-linecap="round"/>
+   <ellipse class="zone" data-ez="canthus" cx="${S.eye.side==='OD'?348:52}" cy="128" rx="13" ry="9" fill="#e7a6a0"/>
+   <path d="M40,125 Q200,8 360,125" fill="none" stroke="#2b201a" stroke-width="2.2" pointer-events="none"/>
+  </svg>`;
+}
+function renderEye(){
+  const E=S.eye, enough=E.zones.size>=3&&E.light;
+  $('#lightBody').innerHTML=`<div class="pane">
+   <div class="card">
+     <div class="row" style="margin-bottom:8px"><button data-es="OD" class="${E.side==='OD'?'on':''}">右眼 OD</button><button data-es="OS" class="${E.side==='OS'?'on':''}">左眼 OS</button>
+       <button id="obl">從顳側斜照（看前房深度）</button></div>
+     <div class="view" id="eview">${eyeSVG()}<div class="torch"></div></div>
+     <p class="tip">移動滑鼠就是筆燈的光。點眼睛各部位；點瞳孔＝把光照進去。</p>
+     <div id="ez" class="fb info" style="display:none"></div>
+   </div>
+   <div class="card"><h3>望目：五輪</h3>
+     <p id="eyeCount">已看 ${E.zones.size} 處${E.light?'，做過對光反應':''}${E.oblique?'，看過前房':''}。</p>
+     ${enough?`<p><b>外觀看下來，病在哪一輪？</b></p><div class="row">${WHEELS.map(([k,n])=>`<button data-wh="${k}" class="${E.wheel?(k==='shui'?'right':(E.wheel===k?'wrong':'')):''}" ${E.wheel?'disabled':''}>${n}</button>`).join('')}</div>
+       ${E.wheel?`<div class="fb ${E.wheel==='shui'?'ok':'no'}">外面看不出毛病，報告卻說視神經在受損，病在瞳神深處。瞳神是水輪，屬腎。只是他的來路，還要從他過的日子去找。察目只給線索，不給答案。</div>`:''}`
+       :'<p class="tip">至少看三個部位，並做一次對光反應。</p>'}
+     <div class="teach">筆燈在中醫診間就能做：看五輪、瞳孔對光反應、斜照估前房深淺。細的病變（角膜、水晶體、眼底）還是要靠裂隙燈與眼底檢查。</div>
+   </div></div>`;
+  const v=$('#eview'); bindTorch(v);
+  $$('#lightBody [data-es]').forEach(b=>b.onclick=()=>{E.side=b.dataset.es; renderEye();});
+  $$('#lightBody [data-ez]').forEach(z=>z.addEventListener('click',()=>{
+    const k=z.dataset.ez, d=EZ[k], o=$('#ez'); E.zones.add(k);
+    let t=`<b>${d.n}</b>（${d.w}）：${d.t}`;
+    if(k==='pupil'){ E.light=true; v.classList.add('lit'); const p=$('#pupilC'); p.style.r='9px'; setTimeout(()=>{p.style.r='16px'; v.classList.remove('lit');},1600);
+      t=`<b>瞳孔（瞳神）</b>（水輪・屬腎）：瞳孔圓正，筆燈一照迅速縮小，移開後回復，對光收放如常。外面看不出毛病，報告卻說視神經在受損：病在瞳神深處。`;
+      addRec('望','眼外觀：五輪大致正常，瞳孔圓正、對光反應正常'); }
+    if(d.draft) t+='<span class="draft">（AI草稿）</span>';
+    o.style.display='block'; o.innerHTML=t;
+    const n=$('#eyeCount'); if(n) n.textContent=`已看 ${E.zones.size} 處${E.light?'，做過對光反應':''}${E.oblique?'，看過前房':''}。`;
+    if(E.zones.size>=3&&E.light&&!$('[data-wh]')) setTimeout(()=>renderEyeKeep(t),k==='pupil'?1700:0);
+  }));
+  $('#obl').onclick=()=>{ E.oblique=true; const o=$('#ez'); o.style.display='block';
+    v.style.setProperty('--x',E.side==='OD'?'88%':'12%'); v.style.setProperty('--y','50%');
+    o.innerHTML='<b>斜照法</b>：筆燈從顳側平平照過來，整片虹彩都亮起來，鼻側沒有落在陰影裡：前房不淺。<div class="teach">如果鼻側有一大半在陰影裡，前房偏淺，隅角可能窄，要想到隅角閉鎖的風險，請眼科做隅角檢查。</div><span class="draft">（AI草稿）</span>';
+    addRec('望','筆燈斜照：前房不淺',null,true); };
+  $$('#lightBody [data-wh]').forEach(b=>b.onclick=()=>{E.wheel=b.dataset.wh; renderEye(); hud();});
+}
+function renderEyeKeep(html){ renderEye(); const o=$('#ez'); o.style.display='block'; o.innerHTML=html; }
+
+/* =================== 門診系統 =================== */
+function openHIS(){ if($('#hisMini').classList.contains('off')) return; $('#ovlHIS').classList.add('show'); $('#monFscr').classList.remove('glow'); renderHIS(); }
+$('#monF').onclick=openHIS;
+$$('[data-his]').forEach(b=>b.onclick=()=>{ S.hisTab=b.dataset.his; renderHIS(); });
+function hisHead(){ return `<div class="hd"><span>${CASE.hisHead}</span><span>${S.visit===2?'回診（第 2 次）':'初診'}</span></div>`; }
+function renderHIS(){
+  $$('[data-his]').forEach(z=>z.classList.toggle('on',z.dataset.his===S.hisTab));
+  $$('[data-his]').forEach(z=>z.hidden=S.visit===2?!['rv','rx'].includes(z.dataset.his):z.dataset.his==='rv');
+  const f={rec:hisRec,sz:hisSZ,bj:hisBJ,dx:hisDX,rx:hisRX,rv:typeof hisRV==='function'?hisRV:hisRec}[S.hisTab];
+  $('#hisFull').innerHTML=hisHead()+f(); bindHIS();
+}
+function hisRec(){
+  const c=CASES.glaucoma;
+  return `<div class="grid">
+   <div><h4>主訴與現病史</h4>近三個月看電腦後雙眼脹，右眼較明顯；下午兩側太陽穴與後頸緊、痛。最近公司結算，常加班到深夜。上週眼科就診。<br><span class="blank">其他細節要你自己問。</span></div>
+   <div><h4>眼科轉來資料</h4>
+     <table><tr><th></th><th>右眼 OD</th><th>左眼 OS</th></tr>
+     <tr><td>矯正視力</td><td>0.9</td><td>1.0</td></tr>
+     <tr><td>眼壓（mmHg）</td><td class="warn">24</td><td>19</td></tr>
+     <tr><td>角膜厚度（µm）</td><td>545</td><td>550</td></tr>
+     <tr><td>前房隅角（隅角鏡）</td><td>開放</td><td>開放</td></tr>
+     <tr><td>垂直杯盤比</td><td class="warn">0.8</td><td>0.6</td></tr></table>
+     <div style="margin-top:6px">眼科印象：${c.his.note}。已開降眼壓藥水，三個月後追蹤。病人想了解中醫能否並治。</div></div>
+   <div><h4>過去史</h4>無糖尿病、無高血壓。過敏史：無。</div>
+   <div><h4>影像</h4>眼底、黃斑 OCT、神經纖維層、視野各一份，在右側直立螢幕。</div>
+  </div>`;
+}
+function hisSZ(){
+  const cats=['望','聞','問','切','報告'];
+  return `<div class="grid">${cats.map(c=>{ const r=S.rec.filter(x=>x.cat===c);
+    return `<div><h4>${c}</h4>${r.length?'<ul class="rec">'+r.map(x=>`<li>${x.text}${x.draft?' <span class="tag d">AI草稿</span>':''}</li>`).join('')+'</ul>':'<span class="blank">還沒有紀錄</span>'}</div>`;}).join('')}
+   <div><h4>說明</h4>你問到、看到、摸到的，系統自動記在這裡。下一步到「病機板」，把線索歸進四要素。</div></div>`;
+}
+
+function hisDX(){
+  return `<div class="grid"><div>${Object.entries(DXO).map(([k,d])=>`<label><b>${d.n}</b><br><select data-dx="${k}"><option value="">（請選擇）</option>${d.o.map(o=>`<option ${S.dx[k]===o?'selected':''}>${o}</option>`).join('')}</select></label>`).join('')}</div>
+    <div><h4>四診摘要</h4><ul class="rec">${S.rec.slice(-12).map(x=>`<li><span class="tag">${x.cat}</span>${x.text}</li>`).join('')||'<span class="blank">還沒有紀錄</span>'}</ul>
+    ${bjSummary()}<p>選好後到「處方」。對錯在回診與講評時揭曉。</p></div></div>`;
+}
+
+/* =================== 病機板：把線索歸進四要素 =================== */
+// 卡片的正確欄位取自病例庫「線索」分頁的「四要素」欄（Claude 補的歸類，待佑彥看）。
+// 各欄結論的答案取自證型分頁 K11-2-1 右側四要素（起草，待審）。
+
+const BJK=Object.keys(BJ);
+function bjVal(c){ const v=S.bj[BJ[c].ck]; return Array.isArray(v)?v:(v?[v]:[]); }
+function bjDone(){ return BJK.every(c=>bjVal(c).length); }
+function bjCard(k){ const c=CLUES[k], at=S.bj.place[k], easy=$('#easy').checked;
+  const mark=at&&easy?(at===c.F?' good':' bad'):'';
+  return `<button class="card${S.bj.sel===k?' sel':''}${mark}" draggable="true" data-card="${k}">${c.t}${c.L&&at==='yin'?`<span class="L ${c.L}">${LNAME[c.L]}</span>`:''}</button>`; }
+function hisBJ(){
+  const found=Object.keys(CLUES).filter(k=>S.clues.has(k));
+  const pool=found.filter(k=>!S.bj.place[k]);
+  return `<div class="bj">
+    <div class="intro">把找到的線索卡分進四個要素：先點卡片，再點欄位（電腦上也可以直接拖）。點已放好的卡片可以拿回來。每一欄最後下一個結論。${$('#easy').checked?'<b>入門提示：</b>放錯的卡片會變紅。':''}</div>
+    <div class="pool" data-zone="pool">${pool.map(bjCard).join('')||`<span class="blank">${found.length?'線索都分好了。':'還沒有線索：先問診、把脈、看舌、望神。'}</span>`}</div>
+    <div class="cols">${BJK.map(c=>{ const b=BJ[c], v=bjVal(c);
+      return `<div class="col ${c}" data-col="${c}"><h5>${b.n}</h5><div class="d">${b.d}</div>
+        <div class="zone">${found.filter(k=>S.bj.place[k]===c).map(bjCard).join('')}</div>
+        <div class="concl"><b>${b.ct}</b><div class="chips">${b.o.map(o=>`<button data-bjo="${c}" data-v="${o}" class="${v.includes(o)?'on':''}">${o}</button>`).join('')}</div></div></div>`; }).join('')}</div>
+    <p class="tip" style="margin-top:8px">卡片的歸類與各欄答案是 AI 草稿，待佑彥審。找到 ${found.length}／${Object.keys(CLUES).length} 條線索。</p></div>`;
+}
+function bindBJ(){
+  const root=$('#hisFull .bj'); if(!root) return;
+  const put=(k,c)=>{ if(c==='pool') delete S.bj.place[k]; else S.bj.place[k]=c; S.bj.sel=null; renderHIS(); hud(); };
+  $$('#hisFull [data-card]').forEach(b=>{
+    b.onclick=e=>{ e.stopPropagation(); const k=b.dataset.card;
+      if(S.bj.place[k]){ put(k,'pool'); return; }
+      S.bj.sel=S.bj.sel===k?null:k; renderHIS(); };
+    b.ondragstart=e=>{ e.dataTransfer.setData('text/plain',b.dataset.card); };
+  });
+  $$('#hisFull [data-col],#hisFull [data-zone=pool]').forEach(z=>{
+    const c=z.dataset.col||'pool';
+    z.onclick=e=>{ if(e.target.closest('[data-bjo]')) return; if(S.bj.sel&&c!=='pool') put(S.bj.sel,c); };
+    z.ondragover=e=>{ e.preventDefault(); z.classList.add('drop'); };
+    z.ondragleave=()=>z.classList.remove('drop');
+    z.ondrop=e=>{ e.preventDefault(); z.classList.remove('drop'); const k=e.dataTransfer.getData('text/plain'); if(CLUES[k]) put(k,c); };
+  });
+  $$('#hisFull [data-bjo]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const c=b.dataset.bjo, d=BJ[c], v=b.dataset.v;
+    if(d.one) S.bj[d.ck]=S.bj[d.ck]===v?'':v;
+    else { const a=S.bj[d.ck]; const i=a.indexOf(v); i<0?a.push(v):a.splice(i,1); }
+    renderHIS(); hud(); });
+}
+function bjSummary(){
+  return `<div class="bjsum"><b>病機板</b>　${BJK.map(c=>`${BJ[c].n}：${bjVal(c).join('、')||'<span class="blank">未填</span>'}`).join('　｜　')}</div>`;
+}
+function bjScore(){
+  const placed=Object.keys(S.bj.place), right=placed.filter(k=>S.bj.place[k]===CLUES[k].F);
+  const concl={};
+  BJK.forEach(c=>{ const r=BJ[c].r, v=bjVal(c), hit=v.filter(x=>r.includes(x)).length, wrong=v.length-hit;
+    concl[c]=Math.max(0,(hit-wrong*.5)/r.length); });
+  const pts=right.length*1.5+Object.values(concl).reduce((a,b)=>a+b,0)*4;
+  return {placed,right,concl,pts};
+}
+
+function bjReview(B){
+  const wrongCards=B.placed.filter(k=>S.bj.place[k]!==CLUES[k].F);
+  return `<div class="sec"><h3>二之二、病機板：卡片放對 ${B.right.length}／${B.placed.length}</h3>
+    ${wrongCards.length?'<ul>'+wrongCards.map(k=>`<li class="no-t">「${CLUES[k].t}」你放在${BJ[S.bj.place[k]].n}，應歸${BJ[CLUES[k].F].n}</li>`).join('')+'</ul>':''}
+    <ul>${BJK.map(c=>{ const v=bjVal(c), ok=B.concl[c]>=.99;
+      return `<li class="${ok?'ok-t':B.concl[c]>0?'':'no-t'}">${BJ[c].n}：你填「${v.join('、')||'（空）'}」${ok?' ✓':'，參考答案「'+BJ[c].r.join('、')+'」'}</li>`; }).join('')}</ul>
+    ${BJK.filter(c=>B.concl[c]<.99).map(c=>`<p>師父（${BJ[c].n}）：${BJTALK[c]}</p>`).join('')}
+    <p class="tip">（四要素歸類與師父的話是 AI 草稿，待審）</p></div>`;
+}
+/* ---- 藥櫃：科學中藥（複方、單方），數值為 AI 草稿 ---- */
+// e：每「標準日量」提供的作用強度。heat：寒熱（-2 寒 … +2 熱）。gui：歸經。
+const DRUGS=[
+  {k:'xys',n:'逍遙散',f:1,std:6,cat:'複方',xw:'平',heat:0,gui:['肝','脾'],e:{疏肝:3,行氣:1,養血:1.5,健脾:1.5,升提:.3},z:'柴胡、當歸、白芍、白朮、茯苓、甘草、薄荷、煨薑'},
+  {k:'dzxys',n:'加味逍遙散',f:1,std:6,cat:'複方',xw:'偏涼',heat:-.6,gui:['肝','脾'],e:{疏肝:3,行氣:1,清熱:1.5,養血:1,健脾:1,升提:.3},z:'逍遙散加牡丹皮、梔子（又名丹梔逍遙散）'},
+  {k:'xfzy',n:'血府逐瘀湯',f:1,std:6,cat:'複方',xw:'平',heat:0,gui:['肝','心'],e:{活血:3,行氣:2,疏肝:1},z:'桃仁、紅花、當歸、生地黃、川芎、赤芍、牛膝、桔梗、柴胡、枳殼、甘草'},
+  {k:'qjdh',n:'杞菊地黃丸',f:1,std:6,cat:'複方',xw:'平偏涼',heat:-.3,gui:['肝','腎'],e:{滋陰:3,明目:1.5,滋膩:2},z:'熟地黃、山茱萸、山藥、澤瀉、牡丹皮、茯苓、枸杞子、菊花'},
+  {k:'wd',n:'溫膽湯',f:1,std:5,cat:'複方',xw:'偏涼',heat:-.3,gui:['膽','胃'],e:{化痰:2.5,和胃:1.5,行氣:1,安神:.5},z:'半夏、竹茹、枳實、陳皮、茯苓、甘草、生薑、大棗'},
+  {k:'wl',n:'五苓散',f:1,std:4,cat:'複方',xw:'偏溫',heat:.5,gui:['膀胱','脾'],e:{利水:3,健脾:.5},z:'澤瀉、豬苓、茯苓、白朮、桂枝'},
+  {k:'bzyq',n:'補中益氣湯',f:1,std:6,cat:'複方',xw:'溫',heat:1.2,gui:['脾','肺'],e:{補氣:3,升提:3,健脾:1},z:'黃耆、人參、白朮、當歸、陳皮、升麻、柴胡、甘草'},
+  {k:'ldxg',n:'龍膽瀉肝湯',f:1,std:5,cat:'複方',xw:'寒',heat:-1.8,gui:['肝','膽'],e:{清熱:3.5,利水:1},z:'龍膽草、黃芩、梔子、澤瀉、木通、車前子、當歸、生地黃、柴胡、甘草'},
+  {k:'xiangfu',n:'香附',std:1.2,cat:'疏肝理氣',xw:'辛微苦微甘，平',heat:0,gui:['肝','脾','三焦'],e:{疏肝:2,行氣:1.5}},
+  {k:'chaihu',n:'柴胡',std:1,cat:'疏肝理氣',xw:'苦辛，微寒',heat:-.6,gui:['肝','膽'],e:{疏肝:2,升提:.7}},
+  {k:'yujin',n:'鬱金',std:1,cat:'疏肝理氣',xw:'辛苦，寒',heat:-1,gui:['肝','心','肺'],e:{疏肝:1,活血:1,清熱:.5}},
+  {k:'hehuan',n:'合歡皮',std:1.2,cat:'安神',xw:'甘，平',heat:0,gui:['心','肝','肺'],e:{安神:1.5,疏肝:1}},
+  {k:'zaoren',n:'酸棗仁',std:1.2,cat:'安神',xw:'甘酸，平',heat:0,gui:['肝','膽','心'],e:{安神:2,養血:.5}},
+  {k:'danshen',n:'丹參',std:1.5,cat:'活血',xw:'苦，微寒',heat:-.6,gui:['心','肝'],e:{活血:2.5}},
+  {k:'chishao',n:'赤芍',std:1.2,cat:'活血',xw:'苦，微寒',heat:-.6,gui:['肝'],e:{活血:1.5,清熱:1}},
+  {k:'chuanxiong',n:'川芎',std:1,cat:'活血',xw:'辛，溫',heat:1,gui:['肝','膽','心包'],e:{活血:1.5,行氣:1,升提:.3}},
+  {k:'sanqi',n:'三七',std:.6,cat:'活血',xw:'甘微苦，溫',heat:.6,gui:['肝','胃'],e:{活血:2}},
+  {k:'cheqian',n:'車前子',std:1.5,cat:'利水',xw:'甘，寒',heat:-1,gui:['肝','腎','肺','小腸'],e:{利水:2,明目:1}},
+  {k:'zexie',n:'澤瀉',std:1.2,cat:'利水',xw:'甘淡，寒',heat:-1,gui:['腎','膀胱'],e:{利水:2}},
+  {k:'fuling',n:'茯苓',std:1.5,cat:'利水',xw:'甘淡，平',heat:0,gui:['心','肺','脾','腎'],e:{利水:1.5,健脾:1,安神:.5}},
+  {k:'xiakucao',n:'夏枯草',std:1.2,cat:'清熱',xw:'辛苦，寒',heat:-1.2,gui:['肝','膽'],e:{清熱:2,明目:.5}},
+  {k:'longdan',n:'龍膽草',std:.8,cat:'清熱',xw:'苦，寒',heat:-1.8,gui:['肝','膽'],e:{清熱:2.5}},
+  {k:'juhua',n:'菊花',std:1,cat:'平肝明目',xw:'甘苦，微寒',heat:-.6,gui:['肺','肝'],e:{明目:1.5,清熱:.5,平肝:.5}},
+  {k:'jueming',n:'決明子',std:1.2,cat:'平肝明目',xw:'甘苦鹹，微寒',heat:-.6,gui:['肝','大腸'],e:{明目:1.5,清熱:.5}},
+  {k:'shijueming',n:'石決明',std:1.5,cat:'平肝明目',xw:'鹹，寒',heat:-1,gui:['肝'],e:{平肝:2.5,明目:1}},
+  {k:'gegen',n:'葛根',std:1.2,cat:'解肌',xw:'甘辛，涼',heat:-.6,gui:['脾','胃'],e:{通頸:2,升提:.8}},
+  {k:'huangqi',n:'黃耆',std:1.5,cat:'補益',xw:'甘，微溫',heat:.8,gui:['脾','肺'],e:{補氣:2.5,升提:2}},
+  {k:'gouqi',n:'枸杞子',std:1.2,cat:'補益',xw:'甘，平',heat:0,gui:['肝','腎'],e:{滋陰:1.5,明目:1.5,滋膩:.5}},
+  {k:'shudi',n:'熟地黃',std:1.5,cat:'補益',xw:'甘，微溫',heat:.6,gui:['肝','腎'],e:{滋陰:2,養血:1.5,滋膩:2}}
+];
+const ORDERS=[
+  {k:'drop',t:'眼科的降眼壓藥水照常點',must:true},
+  {k:'follow',t:'照眼科安排回診，定期量眼壓、做視野或 OCT',must:true},
+  {k:'warn',t:'交代急症：眼睛劇痛、頭痛想吐、視力突然變差，立刻掛急診',must:true},
+  {k:'sleep',t:'晚上 11 點前睡',good:true},
+  {k:'neck',t:'工作每 50 分鐘起身，鬆開頸肩',good:true},
+  {k:'stress',t:'和主管談分工，找出壓力的源頭',good:true},
+  {k:'seat',t:'座位避開冷氣出風口',good:true},
+  {k:'stop',t:'眼藥水先停，改純中藥調理',bad:true},
+  {k:'er',t:'今天就轉急診',bad:true}];
+
+ const NEED1=NEED;
+
+// ---- 加入藥櫃的單味藥（作用分數 AI 草稿）----
+DRUGS.push(
+  {k:'muzei',n:'木賊',std:1,cat:'平肝明目',xw:'甘苦，平',heat:0,gui:['肺','肝'],e:{明目:1.5,清熱:.5}},
+  {k:'chantui',n:'蟬蛻',std:1,cat:'平肝明目',xw:'甘，寒',heat:-1,gui:['肺','肝'],e:{明目:1,清熱:.5}},
+  {k:'mimeng',n:'密蒙花',std:1,cat:'平肝明目',xw:'甘，微寒',heat:-.6,gui:['肝'],e:{明目:2,清熱:.5}},
+  {k:'sangye',n:'桑葉',std:1,cat:'平肝明目',xw:'甘苦，寒',heat:-1,gui:['肺','肝'],e:{清熱:1,明目:1,平肝:.5}},
+  {k:'tianma',n:'天麻',std:1.2,cat:'平肝明目',xw:'甘，平',heat:0,gui:['肝'],e:{平肝:2}},
+  {k:'gouteng',n:'鉤藤',std:1.2,cat:'平肝明目',xw:'甘，涼',heat:-.6,gui:['肝','心包'],e:{平肝:2,清熱:.5}},
+  {k:'chuanlian',n:'川楝子',std:1,cat:'疏肝理氣',xw:'苦，寒',heat:-1,gui:['肝','胃','小腸','膀胱'],e:{疏肝:1.5,行氣:1,清熱:1}},
+  {k:'chenpi',n:'陳皮',std:1,cat:'疏肝理氣',xw:'辛苦，溫',heat:.8,gui:['脾','肺'],e:{行氣:1.5,和胃:1,化痰:1}},
+  {k:'chongwei',n:'茺蔚子',std:1.2,cat:'活血',xw:'辛苦，微寒',heat:-.6,gui:['心包','肝'],e:{活血:1.5,明目:1,利水:.5}},
+  {k:'yimu',n:'益母草',std:1.5,cat:'活血',xw:'苦辛，微寒',heat:-.6,gui:['肝','心包','膀胱'],e:{活血:1.5,利水:1.5}},
+  {k:'danpi',n:'牡丹皮',std:1,cat:'清熱',xw:'苦辛，微寒',heat:-.6,gui:['心','肝','腎'],e:{清熱:1.5,活血:1}},
+  {k:'zhizi',n:'梔子',std:1,cat:'清熱',xw:'苦，寒',heat:-1.5,gui:['心','肺','三焦'],e:{清熱:2}},
+  {k:'changpu',n:'石菖蒲',std:1,cat:'化痰',xw:'辛苦，溫',heat:1,gui:['心','胃'],e:{化痰:1.5,安神:1,行氣:.5}},
+  {k:'baishao',n:'白芍',std:1.2,cat:'補益',xw:'苦酸，微寒',heat:-.6,gui:['肝','脾'],e:{養血:1.5,平肝:1,滋陰:.5}},
+  {k:'danggui',n:'當歸',std:1.2,cat:'補益',xw:'甘辛，溫',heat:1,gui:['肝','心','脾'],e:{養血:2,活血:1}}
+);
+// ---- 注音字首：每個字取注音的第一個符號（藥材讀音照藥典習慣，例：參 ㄕㄣ、芎 ㄒㄩㄥ、瀉 ㄒㄧㄝˋ）----
+const ZY={xys:'ㄒㄧㄙ',dzxys:['ㄐㄨㄒㄧㄙ','ㄉㄓㄒㄧㄙ'],xfzy:'ㄒㄈㄓㄩㄊ',qjdh:'ㄑㄐㄉㄏㄨ',wd:'ㄨㄉㄊ',wl:'ㄨㄌㄙ',bzyq:'ㄅㄓㄧㄑㄊ',ldxg:'ㄌㄉㄒㄍㄊ',
+  xiangfu:'ㄒㄈ',chaihu:'ㄔㄏ',yujin:'ㄩㄐ',hehuan:'ㄏㄏㄆ',zaoren:'ㄙㄗㄖ',danshen:'ㄉㄕ',chishao:'ㄔㄕ',chuanxiong:'ㄔㄒ',sanqi:'ㄙㄑ',
+  cheqian:'ㄔㄑㄗ',zexie:'ㄗㄒ',fuling:'ㄈㄌ',xiakucao:'ㄒㄎㄘ',longdan:'ㄌㄉㄘ',juhua:'ㄐㄏ',jueming:'ㄐㄇㄗ',shijueming:'ㄕㄐㄇ',gegen:'ㄍㄍ',
+  huangqi:'ㄏㄑ',gouqi:'ㄍㄑㄗ',shudi:'ㄕㄉㄏ',muzei:'ㄇㄗ',chantui:'ㄔㄊ',mimeng:'ㄇㄇㄏ',sangye:'ㄙㄧ',tianma:'ㄊㄇ',gouteng:'ㄍㄊ',
+  chuanlian:'ㄔㄌㄗ',chenpi:'ㄔㄆ',chongwei:'ㄔㄨㄗ',yimu:'ㄧㄇㄘ',danpi:'ㄇㄉㄆ',zhizi:'ㄓㄗ',changpu:'ㄕㄔㄆ',baishao:'ㄅㄕ',danggui:'ㄉㄍ'};
+// ---- 2026-12-21 擴充：臨床常用方劑與單味藥（作用分數、性味寒熱都是 AI 草稿，待佑彥審）----
+// 分類重整：複方也掛在功能分類下，點分類時複方排上面、單味藥接著。
+const RECAT={xys:'疏肝理氣',dzxys:'疏肝理氣',xfzy:'活血',qjdh:'滋陰補腎',wd:'化痰',wl:'利水',bzyq:'補氣',ldxg:'清熱',
+  huangqi:'補氣',gouqi:'滋陰補腎',shudi:'養血',baishao:'養血',danggui:'養血',gegen:'解表'};
+DRUGS.forEach(d=>{ if(RECAT[d.k]) d.cat=RECAT[d.k]; });
+const F_=(k,n,std,cat,xw,heat,gui,e,z)=>({k,n,f:1,std,cat,xw,heat,gui,e,z});
+const D_=(k,n,std,cat,xw,heat,gui,e)=>({k,n,std,cat,xw,heat,gui,e});
+DRUGS.push(
+  // 疏肝理氣
+  F_('cfsg','柴胡疏肝散',6,'疏肝理氣','平',0,['肝','膽'],{疏肝:3,行氣:2,活血:.8,升提:.3},'柴胡、陳皮、川芎、香附、枳殼、芍藥、甘草'),
+  F_('sns','四逆散',5,'疏肝理氣','平',-.2,['肝','脾'],{疏肝:2.5,行氣:1.5,養血:.5},'柴胡、枳實、芍藥、甘草'),
+  F_('xch','小柴胡湯',6,'疏肝理氣','平',-.2,['肝','膽'],{疏肝:2,和胃:1.5,清熱:1,補氣:.5,升提:.3},'柴胡、黃芩、半夏、人參、甘草、生薑、大棗'),
+  F_('dch','大柴胡湯',6,'疏肝理氣','偏涼',-.8,['肝','膽','胃'],{疏肝:2,清熱:2,行氣:1.5},'柴胡、黃芩、芍藥、半夏、枳實、大黃、生薑、大棗'),
+  F_('yjw','越鞠丸',5,'疏肝理氣','平',0,['肝','脾'],{行氣:2,疏肝:1.5,活血:.8,化痰:.8,清熱:.5},'香附、川芎、蒼朮、梔子、神麴'),
+  F_('bxhp','半夏厚朴湯',5,'疏肝理氣','偏溫',.5,['肺','胃'],{行氣:2,化痰:2,和胃:1},'半夏、厚朴、茯苓、生薑、紫蘇葉'),
+  F_('ygs','抑肝散',5,'疏肝理氣','平',0,['肝'],{平肝:2,疏肝:1,養血:1,安神:1.5,健脾:.5},'柴胡、當歸、川芎、白朮、茯苓、鉤藤、甘草'),
+  F_('chlg','柴胡加龍骨牡蠣湯',6,'疏肝理氣','平',0,['肝','膽','心'],{疏肝:2,安神:2.5,平肝:1.5,清熱:.5},'柴胡、黃芩、半夏、人參、桂枝、茯苓、龍骨、牡蠣、大黃、生薑、大棗'),
+  // 活血
+  F_('thsw','桃紅四物湯',6,'活血','平',0,['肝','心'],{活血:2.5,養血:2,滋膩:.8},'桃仁、紅花、當歸、川芎、白芍、熟地黃'),
+  F_('tqhx','通竅活血湯',5,'活血','偏溫',.5,['肝','心'],{活血:3,行氣:.8},'赤芍、川芎、桃仁、紅花、老蔥、生薑、大棗、麝香'),
+  F_('byhw','補陽還五湯',6,'活血','偏溫',.6,['肝','脾'],{補氣:3,活血:2,升提:1.5},'黃耆（重用）、當歸尾、赤芍、地龍、川芎、紅花、桃仁'),
+  // 利水
+  F_('zlt','豬苓湯',5,'利水','偏涼',-.5,['腎','膀胱'],{利水:2.5,滋陰:.8,清熱:.5},'豬苓、茯苓、澤瀉、阿膠、滑石'),
+  F_('zwt','真武湯',5,'利水','溫',1.5,['腎','脾'],{利水:2,溫陽:2.5},'附子、茯苓、白朮、白芍、生薑'),
+  F_('lgzg','苓桂朮甘湯',5,'利水','偏溫',.6,['脾','心'],{利水:2,化痰:1,健脾:1,溫陽:1},'茯苓、桂枝、白朮、甘草'),
+  // 清熱
+  F_('hljd','黃連解毒湯',4,'清熱','寒',-2,['心','肝','胃'],{清熱:3.5},'黃連、黃芩、黃柏、梔子'),
+  F_('xzcl','新製柴連湯',5,'清熱','寒',-1.2,['肝','肺'],{清熱:2.5,解表:1.5,明目:1,疏肝:.5},'柴胡、黃連、黃芩、赤芍、蔓荊子、梔子、龍膽草、木通、荊芥、防風、甘草'),
+  F_('gly','甘露飲',5,'清熱','涼',-.6,['胃','腎'],{滋陰:2,清熱:1.5,滋膩:.8},'生地黃、熟地黃、天門冬、麥門冬、石斛、黃芩、茵陳、枳殼、枇杷葉、甘草'),
+  // 平肝明目
+  F_('tmgt','天麻鉤藤飲',6,'平肝明目','偏涼',-.5,['肝'],{平肝:3,清熱:1,安神:1,活血:.5},'天麻、鉤藤、石決明、梔子、黃芩、川牛膝、杜仲、益母草、桑寄生、夜交藤、茯神'),
+  F_('zgxf','鎮肝熄風湯',6,'平肝明目','偏涼',-.6,['肝','腎'],{平肝:3.5,滋陰:1.5},'懷牛膝、代赭石、龍骨、牡蠣、龜板、白芍、玄參、天門冬、川楝子、麥芽、茵陳、甘草'),
+  // 化痰
+  F_('ect','二陳湯',5,'化痰','偏溫',.4,['脾','肺'],{化痰:2.5,和胃:1,行氣:.8},'半夏、陳皮、茯苓、甘草（加生薑、烏梅）'),
+  F_('bxbz','半夏白朮天麻湯',6,'化痰','偏溫',.3,['脾','胃','肝'],{化痰:2.5,平肝:1.5,健脾:1},'半夏、白朮、天麻、陳皮、茯苓、甘草、生薑、大棗'),
+  F_('pws','平胃散',5,'化痰','溫',.8,['脾','胃'],{化痰:1.5,和胃:2,行氣:1},'蒼朮、厚朴、陳皮、甘草'),
+  // 安神
+  F_('szrt','酸棗仁湯',5,'安神','平',0,['肝','心'],{安神:3,養血:1,清熱:.5},'酸棗仁、知母、茯苓、川芎、甘草'),
+  F_('twbx','天王補心丹',6,'安神','偏涼',-.4,['心','腎'],{安神:2.5,滋陰:2,養血:1,滋膩:1},'生地黃、玄參、天門冬、麥門冬、丹參、當歸、人參、茯苓、柏子仁、酸棗仁、遠志、五味子、桔梗'),
+  F_('gmdz','甘麥大棗湯',5,'安神','平',0,['心','脾'],{安神:2,養血:.5,健脾:.5},'甘草、小麥、大棗'),
+  // 解表
+  F_('ggt','葛根湯',5,'解表','溫',.8,['膀胱','胃'],{解表:2.5,通頸:2.5,升提:1},'葛根、麻黃、桂枝、芍藥、甘草、生薑、大棗'),
+  F_('cxct','川芎茶調散',5,'解表','偏溫',.4,['肝','膽'],{解表:2.5,活血:1,通頸:.8,升提:.8},'川芎、荊芥、白芷、羌活、細辛、防風、薄荷、甘草、清茶'),
+  F_('yqs','銀翹散',5,'解表','涼',-.8,['肺'],{解表:2,清熱:2},'金銀花、連翹、桔梗、薄荷、竹葉、甘草、荊芥、淡豆豉、牛蒡子、蘆根'),
+  F_('sjy','桑菊飲',5,'解表','涼',-.6,['肺','肝'],{解表:1.5,清熱:1.5,明目:1},'桑葉、菊花、杏仁、連翹、薄荷、桔梗、甘草、蘆根'),
+  F_('ffts','防風通聖散',5,'解表','寒',-.8,['肺','胃','大腸'],{解表:2,清熱:2,利水:.5},'防風、荊芥、連翹、麻黃、薄荷、川芎、當歸、白芍、白朮、梔子、大黃、芒硝、石膏、黃芩、桔梗、甘草、滑石'),
+  // 補氣
+  F_('sjzt','四君子湯',5,'補氣','溫',.5,['脾','胃'],{補氣:2.5,健脾:2},'人參、白朮、茯苓、甘草'),
+  F_('ljzt','六君子湯',5,'補氣','溫',.5,['脾','胃'],{補氣:2,健脾:2,化痰:1.5},'人參、白朮、茯苓、甘草、陳皮、半夏'),
+  F_('xslj','香砂六君子湯',5,'補氣','溫',.6,['脾','胃'],{補氣:2,健脾:2,化痰:1.2,行氣:1,和胃:1},'六君子湯加木香、砂仁'),
+  F_('slbz','參苓白朮散',6,'補氣','平',.3,['脾','胃','肺'],{補氣:2,健脾:2.5,利水:1},'人參、白朮、茯苓、甘草、山藥、白扁豆、蓮子、薏苡仁、砂仁、桔梗'),
+  F_('sms','生脈散',4,'補氣','平',0,['心','肺'],{補氣:2,滋陰:1.5},'人參、麥門冬、五味子'),
+  // 養血
+  F_('swt','四物湯',6,'養血','平',.2,['肝','心'],{養血:3,活血:.8,滋膩:1.2},'當歸、川芎、白芍、熟地黃'),
+  F_('bzt','八珍湯',6,'養血','溫',.6,['脾','肝'],{補氣:2,養血:2.5,健脾:1,滋膩:1},'四君子湯合四物湯'),
+  F_('gpt','歸脾湯',6,'養血','溫',.8,['心','脾'],{補氣:2,養血:2,安神:2,健脾:1.5,升提:.3},'黃耆、人參、白朮、茯神、酸棗仁、龍眼肉、木香、當歸、遠志、甘草、生薑、大棗'),
+  // 滋陰補腎
+  F_('lwdh','六味地黃丸',6,'滋陰補腎','平',-.2,['肝','腎','脾'],{滋陰:3,滋膩:2},'熟地黃、山茱萸、山藥、澤瀉、牡丹皮、茯苓'),
+  F_('zbdh','知柏地黃丸',6,'滋陰補腎','偏涼',-.8,['肝','腎'],{滋陰:3,清熱:1.5,滋膩:2},'六味地黃丸加知母、黃柏'),
+  F_('mmdh','明目地黃丸',6,'滋陰補腎','平',-.2,['肝','腎'],{滋陰:2.5,明目:2,養血:.8,滋膩:1.5},'熟地黃、山茱萸、山藥、澤瀉、牡丹皮、茯苓、枸杞子、菊花、當歸、白芍、蒺藜、石決明'),
+  F_('shyg','石斛夜光丸',6,'滋陰補腎','平偏涼',-.3,['肝','腎'],{滋陰:2.5,明目:2,平肝:1,清熱:.8,滋膩:1.5},'石斛、天門冬、麥門冬、生地黃、熟地黃、人參、茯苓、菟絲子、枸杞子、菊花、決明子、青葙子、牛膝、五味子、蒺藜、川芎、防風、黃連、羚羊角等'),
+  F_('zjw','駐景丸',6,'滋陰補腎','平',.2,['肝','腎'],{滋陰:2,溫陽:1,明目:1.5,滋膩:1},'菟絲子、熟地黃、車前子（局方）'),
+  F_('jgsq','金匱腎氣丸',6,'滋陰補腎','溫',1.2,['腎'],{溫陽:2.5,滋陰:1.5,利水:.8,滋膩:1.5},'六味地黃丸加桂枝、附子'),
+  F_('zgw','左歸丸',6,'滋陰補腎','平',0,['肝','腎'],{滋陰:3,養血:1,滋膩:2.5},'熟地黃、山藥、山茱萸、枸杞子、菟絲子、鹿角膠、龜板膠、川牛膝'),
+  F_('ygw','右歸丸',6,'滋陰補腎','溫',1.5,['腎'],{溫陽:3,滋陰:1,滋膩:2},'熟地黃、山藥、山茱萸、枸杞子、菟絲子、鹿角膠、杜仲、當歸、肉桂、附子'),
+  // ---- 單味藥 ----
+  D_('zhike','枳殼',1,'疏肝理氣','苦辛酸，微寒',-.4,['脾','胃'],{行氣:2}),
+  D_('zhishi','枳實',1,'疏肝理氣','苦辛酸，微寒',-.4,['脾','胃'],{行氣:2.5}),
+  D_('qingpi','青皮',1,'疏肝理氣','苦辛，溫',.8,['肝','膽','胃'],{疏肝:1.5,行氣:1.5}),
+  D_('foshou','佛手',1,'疏肝理氣','辛苦酸，溫',.6,['肝','脾','肺'],{疏肝:1.2,行氣:1,和胃:.5}),
+  D_('meigui','玫瑰花',1,'疏肝理氣','甘微苦，溫',.6,['肝','脾'],{疏肝:1.2,活血:.5}),
+  D_('bohe','薄荷',.8,'解表','辛，涼',-.6,['肺','肝'],{解表:1.5,疏肝:.5,清熱:.5}),
+  D_('fangfeng','防風',1,'解表','辛甘，微溫',.5,['膀胱','肝','脾'],{解表:1.5}),
+  D_('baizhi','白芷',1,'解表','辛，溫',1,['胃','大腸','肺'],{解表:1.5,升提:.3}),
+  D_('manjing','蔓荊子',1,'解表','辛苦，微寒',-.5,['膀胱','肝','胃'],{解表:1,明目:1,清熱:.5}),
+  D_('guizhi','桂枝',1,'解表','辛甘，溫',1.2,['心','肺','膀胱'],{解表:1,溫陽:1.5}),
+  D_('shengma','升麻',.8,'解表','辛微甘，微寒',-.4,['肺','脾','胃','大腸'],{升提:2,清熱:.5}),
+  D_('taoren','桃仁',1,'活血','苦甘，平',0,['心','肝','大腸'],{活血:2}),
+  D_('honghua','紅花',1,'活血','辛，溫',.8,['心','肝'],{活血:2}),
+  D_('niuxi','牛膝',1.2,'活血','苦甘酸，平',0,['肝','腎'],{活血:1.5,平肝:.5}),
+  D_('dilong','地龍',1,'活血','鹹，寒',-1,['肝','脾','膀胱'],{活血:1.5,平肝:1,利水:.5}),
+  D_('puhuang','蒲黃',1,'活血','甘，平',0,['肝','心包'],{活血:1.5}),
+  D_('zelan','澤蘭',1,'活血','苦辛，微溫',.4,['肝','脾'],{活血:1.5,利水:1}),
+  D_('zhuling','豬苓',1.2,'利水','甘淡，平',0,['腎','膀胱'],{利水:2}),
+  D_('yiyiren','薏苡仁',2,'利水','甘淡，涼',-.4,['脾','胃','肺'],{利水:1.5,健脾:1}),
+  D_('banxia','半夏',1,'化痰','辛，溫',1,['脾','胃','肺'],{化痰:2,和胃:1}),
+  D_('zhuru','竹茹',1,'化痰','甘，微寒',-.6,['肺','胃','膽'],{化痰:1.2,清熱:.8,和胃:.8}),
+  D_('zhebei','浙貝母',1,'化痰','苦，寒',-1,['肺','心'],{化痰:1.5,清熱:1}),
+  D_('huangqin','黃芩',1,'清熱','苦，寒',-1.5,['肺','膽','脾','大腸'],{清熱:2}),
+  D_('huanglian','黃連',.6,'清熱','苦，寒',-1.8,['心','脾','胃','肝'],{清熱:2.5}),
+  D_('zhimu','知母',1,'清熱','苦甘，寒',-1.2,['肺','胃','腎'],{清熱:1.5,滋陰:1}),
+  D_('huangbo','黃柏',1,'清熱','苦，寒',-1.5,['腎','膀胱'],{清熱:2}),
+  D_('shengdi','生地黃',1.5,'清熱','甘，寒',-1,['心','肝','腎'],{清熱:1.5,滋陰:1.5,滋膩:.8}),
+  D_('xuanshen','玄參',1.2,'清熱','甘苦鹹，微寒',-.8,['肺','胃','腎'],{清熱:1.2,滋陰:1.2}),
+  D_('qingxiang','青葙子',1,'平肝明目','苦，微寒',-.8,['肝'],{清熱:1,明目:1.5}),
+  D_('gujing','穀精草',1,'平肝明目','辛甘，平',0,['肝','肺'],{明目:1.5,解表:.5}),
+  D_('zhenzhumu','珍珠母',1.5,'平肝明目','鹹，寒',-.8,['肝','心'],{平肝:2,安神:1,明目:.5}),
+  D_('maidong','麥門冬',1.2,'滋陰補腎','甘微苦，微寒',-.6,['心','肺','胃'],{滋陰:2}),
+  D_('shihu','石斛',1.2,'滋陰補腎','甘，微寒',-.6,['胃','腎'],{滋陰:2,明目:.5}),
+  D_('nvzhen','女貞子',1.2,'滋陰補腎','甘苦，涼',-.4,['肝','腎'],{滋陰:2,明目:.8}),
+  D_('hanlian','墨旱蓮',1.2,'滋陰補腎','甘酸，寒',-.8,['肝','腎'],{滋陰:1.5}),
+  D_('tusi','菟絲子',1.2,'滋陰補腎','辛甘，平',.2,['肝','腎','脾'],{溫陽:1,滋陰:1,明目:1}),
+  D_('shanzhuyu','山茱萸',1,'滋陰補腎','酸澀，微溫',.4,['肝','腎'],{滋陰:1.5,溫陽:.5}),
+  D_('dangshen','黨參',1.5,'補氣','甘，平',.2,['脾','肺'],{補氣:2,健脾:1}),
+  D_('baizhu','白朮',1.2,'補氣','甘苦，溫',.6,['脾','胃'],{健脾:2,補氣:1,利水:.5}),
+  D_('shanyao','山藥',1.5,'補氣','甘，平',0,['脾','肺','腎'],{健脾:1.5,補氣:1,滋陰:.5}),
+  D_('gancao','甘草',.6,'補氣','甘，平',0,['心','肺','脾','胃'],{補氣:.5,和胃:.5}),
+  D_('yuanzhi','遠志',1,'安神','苦辛，溫',.5,['心','腎','肺'],{安神:1.5,化痰:.8}),
+  D_('yejiao','夜交藤',1.5,'安神','甘，平',0,['心','肝'],{安神:1.5,養血:.5}),
+  D_('longgu','龍骨',1.5,'安神','甘澀，平',0,['心','肝','腎'],{安神:2,平肝:1.5}),
+  D_('muli','牡蠣',1.5,'安神','鹹，微寒',-.4,['肝','膽','腎'],{平肝:2,安神:1,化痰:.5})
+);
+Object.assign(ZY,{
+  cfsg:'ㄔㄏㄕㄍㄙ',sns:'ㄙㄋㄙ',xch:'ㄒㄔㄏㄊ',dch:'ㄉㄔㄏㄊ',yjw:'ㄩㄐㄨ',bxhp:'ㄅㄒㄏㄆㄊ',ygs:'ㄧㄍㄙ',chlg:'ㄔㄏㄐㄌㄍㄇㄌㄊ',
+  thsw:'ㄊㄏㄙㄨㄊ',tqhx:'ㄊㄑㄏㄒㄊ',byhw:'ㄅㄧㄏㄨㄊ',zlt:'ㄓㄌㄊ',zwt:'ㄓㄨㄊ',lgzg:'ㄌㄍㄓㄍㄊ',hljd:'ㄏㄌㄐㄉㄊ',xzcl:'ㄒㄓㄔㄌㄊ',gly:'ㄍㄌㄧ',
+  tmgt:'ㄊㄇㄍㄊㄧ',zgxf:'ㄓㄍㄒㄈㄊ',ect:'ㄦㄔㄊ',bxbz:'ㄅㄒㄅㄓㄊㄇㄊ',pws:'ㄆㄨㄙ',szrt:'ㄙㄗㄖㄊ',twbx:'ㄊㄨㄅㄒㄉ',gmdz:'ㄍㄇㄉㄗㄊ',
+  ggt:'ㄍㄍㄊ',cxct:'ㄔㄒㄔㄊㄙ',yqs:'ㄧㄑㄙ',sjy:'ㄙㄐㄧ',ffts:'ㄈㄈㄊㄕㄙ',sjzt:'ㄙㄐㄗㄊ',ljzt:'ㄌㄐㄗㄊ',xslj:'ㄒㄕㄌㄐㄗㄊ',slbz:'ㄕㄌㄅㄓㄙ',sms:'ㄕㄇㄙ',
+  swt:'ㄙㄨㄊ',bzt:'ㄅㄓㄊ',gpt:'ㄍㄆㄊ',lwdh:'ㄌㄨㄉㄏㄨ',zbdh:'ㄓㄅㄉㄏㄨ',mmdh:'ㄇㄇㄉㄏㄨ',shyg:'ㄕㄏㄧㄍㄨ',zjw:'ㄓㄐㄨ',jgsq:'ㄐㄍㄕㄑㄨ',zgw:'ㄗㄍㄨ',ygw:'ㄧㄍㄨ',
+  zhike:['ㄓㄎ','ㄓㄑ'],zhishi:'ㄓㄕ',qingpi:'ㄑㄆ',foshou:'ㄈㄕ',meigui:'ㄇㄍㄏ',bohe:'ㄅㄏ',fangfeng:'ㄈㄈ',baizhi:'ㄅㄓ',manjing:'ㄇㄐㄗ',guizhi:'ㄍㄓ',shengma:'ㄕㄇ',
+  taoren:'ㄊㄖ',honghua:'ㄏㄏ',niuxi:'ㄋㄒ',dilong:'ㄉㄌ',puhuang:'ㄆㄏ',zelan:'ㄗㄌ',zhuling:'ㄓㄌ',yiyiren:'ㄧㄧㄖ',banxia:'ㄅㄒ',zhuru:'ㄓㄖ',zhebei:'ㄓㄅㄇ',
+  huangqin:'ㄏㄑ',huanglian:'ㄏㄌ',zhimu:'ㄓㄇ',huangbo:'ㄏㄅ',shengdi:'ㄕㄉㄏ',xuanshen:'ㄒㄕ',qingxiang:'ㄑㄒㄗ',gujing:'ㄍㄐㄘ',zhenzhumu:'ㄓㄓㄇ',
+  maidong:['ㄇㄇㄉ','ㄇㄉ'],shihu:'ㄕㄏ',nvzhen:'ㄋㄓㄗ',hanlian:['ㄇㄏㄌ','ㄏㄌㄘ'],tusi:'ㄊㄙㄗ',shanzhuyu:'ㄕㄓㄩ',dangshen:'ㄉㄕ',baizhu:'ㄅㄓ',shanyao:'ㄕㄧ',gancao:'ㄍㄘ',
+  yuanzhi:'ㄩㄓ',yejiao:['ㄧㄐㄊ','ㄕㄨㄊ'],longgu:'ㄌㄍ',muli:'ㄇㄌ'});
+// ---- 2026-12-21 第二批：再加常用方劑與單味藥，新增「止血」「溫裡」兩類（作用分數、性味 AI 草稿）----
+DRUGS.push(
+  // 眼科常用
+  F_('xgmm','洗肝明目散',5,'清熱','寒',-1.2,['肝'],{清熱:2,明目:2,解表:1,活血:.5},'當歸尾、川芎、赤芍、生地黃、黃連、黃芩、梔子、石膏、連翹、防風、荊芥、薄荷、羌活、蔓荊子、菊花、桔梗、蒺藜、決明子、甘草'),
+  F_('byty','撥雲退翳散',5,'平肝明目','平偏涼',-.4,['肝','肺'],{明目:2.5,解表:1,清熱:1},'密蒙花、木賊、蟬蛻、菊花、蔓荊子、川芎、荊芥、白芷、黃連、當歸等'),
+  F_('zsmm','滋腎明目湯',6,'滋陰補腎','平',0,['肝','腎'],{滋陰:2,養血:1.5,明目:1.5,滋膩:1},'當歸、川芎、白芍、生地黃、熟地黃、人參、桔梗、梔子、黃連、白芷、蔓荊子、菊花、甘草'),
+  F_('yqcm','益氣聰明湯',5,'補氣','平偏溫',.4,['脾','胃'],{補氣:2.5,升提:2,明目:1,清熱:.5},'黃耆、人參、葛根、蔓荊子、白芍、黃柏、升麻、甘草'),
+  F_('dzw','定志丸',5,'安神','平',.2,['心','腎'],{安神:2,化痰:1,補氣:1},'遠志、石菖蒲、人參、茯苓'),
+  F_('bgt','補肝湯',6,'養血','平',.2,['肝'],{養血:2.5,滋陰:1,明目:.5,滋膩:.8},'當歸、川芎、白芍、熟地黃、酸棗仁、木瓜、甘草'),
+  F_('ljgt','羚角鉤藤湯',6,'平肝明目','寒',-1.2,['肝'],{平肝:3,清熱:2,安神:.5},'羚羊角（多以替代品）、鉤藤、桑葉、川貝母、竹茹、生地黃、菊花、白芍、茯神、甘草'),
+  // 疏肝理氣
+  F_('txyf','痛瀉要方',5,'疏肝理氣','平',.2,['肝','脾'],{疏肝:1.5,健脾:1.5},'白朮、白芍、陳皮、防風'),
+  // 活血
+  F_('gxzy','膈下逐瘀湯',6,'活血','平',.2,['肝'],{活血:3,行氣:1.5},'五靈脂、當歸、川芎、桃仁、牡丹皮、赤芍、烏藥、延胡索、甘草、香附、紅花、枳殼'),
+  F_('gzfl','桂枝茯苓丸',5,'活血','平偏溫',.4,['肝'],{活血:2,利水:.5},'桂枝、茯苓、牡丹皮、桃仁、芍藥'),
+  F_('sxs','失笑散',4,'活血','平',0,['肝'],{活血:2,止血:1},'五靈脂、蒲黃'),
+  // 止血
+  F_('sqtw','生蒲黃湯',5,'止血','涼',-.6,['肝','心'],{止血:2.5,活血:1,清熱:1},'生蒲黃、墨旱蓮、丹參、荊芥炭、鬱金、生地黃、川芎、牡丹皮（眼科出血常用）'),
+  F_('nxdh','寧血湯',5,'止血','涼',-.8,['肝'],{止血:2.5,清熱:1.5,滋陰:.5},'仙鶴草、墨旱蓮、生地黃、梔子炭、白茅根、側柏葉、白及、白芍、阿膠'),
+  F_('xjyz','小薊飲子',5,'止血','涼',-1,['心','小腸'],{止血:2,清熱:1.5,利水:1},'小薊、生地黃、滑石、木通、蒲黃、藕節、淡竹葉、當歸、梔子、甘草'),
+  // 利水
+  F_('fjhq','防己黃耆湯',5,'利水','平',.3,['脾','肺'],{利水:2,補氣:1.5,升提:.5},'防己、黃耆、白朮、甘草、生薑、大棗'),
+  F_('wpy','五皮飲',5,'利水','平',0,['脾','肺'],{利水:2.5,行氣:.5},'桑白皮、陳皮、生薑皮、大腹皮、茯苓皮'),
+  F_('srt','三仁湯',5,'利水','偏涼',-.3,['脾','肺'],{化痰:2,利水:2,行氣:.5},'杏仁、白蔻仁、薏苡仁、厚朴、半夏、通草、滑石、竹葉'),
+  // 清熱
+  F_('xbs','瀉白散',4,'清熱','涼',-1,['肺'],{清熱:2},'桑白皮、地骨皮、甘草、粳米'),
+  F_('qws','清胃散',4,'清熱','寒',-1.2,['胃'],{清熱:2.5,活血:.3},'黃連、升麻、生地黃、牡丹皮、當歸'),
+  F_('lgs','涼膈散',5,'清熱','寒',-1.5,['心','胃','大腸'],{清熱:3,行氣:.5},'大黃、芒硝、甘草、梔子、薄荷、黃芩、連翹、竹葉'),
+  F_('pjxd','普濟消毒飲',5,'清熱','寒',-1.5,['肺','胃'],{清熱:3,解表:1},'黃芩、黃連、陳皮、甘草、玄參、柴胡、桔梗、連翹、板藍根、馬勃、牛蒡子、薄荷、僵蠶、升麻'),
+  F_('wwxd','五味消毒飲',5,'清熱','寒',-1.6,['心','肝'],{清熱:3},'金銀花、野菊花、蒲公英、紫花地丁、天葵子'),
+  F_('xfhm','仙方活命飲',5,'清熱','涼',-.6,['肝','胃'],{清熱:2,活血:1.5},'金銀花、白芷、貝母、防風、赤芍、當歸尾、甘草、皂角刺、穿山甲（多以替代品）、天花粉、乳香、沒藥、陳皮'),
+  F_('glxd','甘露消毒丹',5,'清熱','涼',-.8,['脾','胃','肝'],{清熱:2,利水:1.5,化痰:1},'滑石、茵陳、黃芩、石菖蒲、川貝母、木通、藿香、連翹、白蔻仁、薄荷、射干'),
+  F_('mxgs','麻杏甘石湯',5,'清熱','涼',-.8,['肺'],{清熱:2,解表:1.5},'麻黃、杏仁、甘草、石膏'),
+  // 化痰
+  F_('hlwd','黃連溫膽湯',5,'化痰','偏涼',-.6,['膽','胃'],{化痰:2.5,清熱:1.5,安神:.5,和胃:1},'溫膽湯加黃連'),
+  F_('dtt','滌痰湯',5,'化痰','平',.2,['脾','心'],{化痰:3,補氣:.5},'半夏、膽南星、橘紅、枳實、茯苓、人參、石菖蒲、竹茹、甘草、生薑、大棗'),
+  F_('hxzq','藿香正氣散',5,'化痰','溫',.6,['脾','胃','肺'],{化痰:2,和胃:2,解表:1},'藿香、紫蘇、白芷、大腹皮、茯苓、白朮、半夏、陳皮、厚朴、桔梗、甘草、生薑、大棗'),
+  F_('bxxx','半夏瀉心湯',5,'化痰','平',0,['脾','胃'],{和胃:2.5,清熱:1,化痰:.5},'半夏、黃芩、乾薑、人參、甘草、黃連、大棗'),
+  // 安神
+  F_('hlej','黃連阿膠湯',5,'安神','涼',-.8,['心','腎'],{安神:2.5,滋陰:1.5,清熱:1.5},'黃連、黃芩、芍藥、雞子黃、阿膠'),
+  F_('bzyx','柏子養心丸',5,'安神','平',.2,['心','腎'],{安神:2,養血:1.5,補氣:.5},'柏子仁、枸杞子、玄參、熟地黃、麥門冬、當歸、茯神、石菖蒲、甘草'),
+  // 解表
+  F_('jfbd','荊防敗毒散',5,'解表','偏溫',.4,['肺','膀胱'],{解表:3},'荊芥、防風、羌活、獨活、柴胡、前胡、川芎、枳殼、茯苓、桔梗、甘草'),
+  F_('jwqh','九味羌活湯',5,'解表','溫',.6,['膀胱','肺'],{解表:2.5,清熱:.5},'羌活、防風、蒼朮、細辛、川芎、白芷、生地黃、黃芩、甘草'),
+  F_('gzt','桂枝湯',5,'解表','溫',.8,['肺','膀胱'],{解表:2,溫陽:.5},'桂枝、芍藥、甘草、生薑、大棗'),
+  // 補氣、養血、滋陰
+  F_('ypfs','玉屏風散',4,'補氣','溫',.6,['肺','脾'],{補氣:2,解表:1},'黃耆、白朮、防風'),
+  F_('dgsy','當歸芍藥散',5,'養血','平',.2,['肝','脾'],{養血:2,利水:1.5,活血:1,健脾:1},'當歸、芍藥、川芎、茯苓、白朮、澤瀉'),
+  F_('sqdb','十全大補湯',6,'養血','溫',1,['脾','肝','腎'],{補氣:2,養血:2.5,溫陽:1,滋膩:1},'八珍湯加黃耆、肉桂'),
+  F_('rsyr','人參養榮湯',6,'養血','溫',.8,['心','脾'],{補氣:2,養血:2,安神:1,溫陽:.5},'人參、黃耆、白朮、茯苓、甘草、當歸、白芍、熟地黃、肉桂、五味子、遠志、陳皮'),
+  F_('ygj','一貫煎',5,'滋陰補腎','偏涼',-.4,['肝','腎'],{滋陰:2.5,疏肝:1,養血:1},'北沙參、麥門冬、當歸、生地黃、枸杞子、川楝子'),
+  F_('dbyw','大補陰丸',5,'滋陰補腎','偏涼',-.8,['肝','腎'],{滋陰:2.5,清熱:1.5,滋膩:1.5},'熟地黃、龜板、黃柏、知母'),
+  F_('ezw','二至丸',4,'滋陰補腎','偏涼',-.4,['肝','腎'],{滋陰:2,明目:.5,止血:.5},'女貞子、墨旱蓮'),
+  F_('zyt','增液湯',5,'滋陰補腎','涼',-.6,['肺','胃','腎'],{滋陰:2,清熱:1},'玄參、麥門冬、生地黃'),
+  F_('yyqf','養陰清肺湯',5,'滋陰補腎','涼',-.6,['肺','腎'],{滋陰:2,清熱:1.5},'生地黃、麥門冬、玄參、牡丹皮、貝母、白芍、薄荷、甘草'),
+  // 溫裡
+  F_('lzt','理中湯',5,'溫裡','溫',1.5,['脾','胃'],{溫陽:2.5,健脾:2,補氣:1},'人參、乾薑、白朮、甘草'),
+  F_('wzyt','吳茱萸湯',5,'溫裡','溫',1.5,['肝','胃'],{溫陽:2.5,和胃:1.5},'吳茱萸、人參、生薑、大棗'),
+  // ---- 單味藥 ----
+  D_('muxiang','木香',1,'疏肝理氣','辛苦，溫',.8,['脾','胃','大腸','膽'],{行氣:2,和胃:.5}),
+  D_('wuyao','烏藥',1,'疏肝理氣','辛，溫',1,['肺','脾','腎','膀胱'],{行氣:1.5,溫陽:.5}),
+  D_('yanhusuo','延胡索',1,'疏肝理氣','辛苦，溫',.6,['肝','脾','心'],{行氣:1.5,活血:1.5}),
+  D_('houpo','厚朴',1,'疏肝理氣','苦辛，溫',.8,['脾','胃','肺','大腸'],{行氣:1.5,化痰:1,和胃:.5}),
+  D_('sharen','砂仁',.8,'疏肝理氣','辛，溫',.8,['脾','胃'],{行氣:1,和胃:1.5}),
+  D_('jixueteng','雞血藤',1.5,'活血','苦甘，溫',.6,['肝','腎'],{活血:1.5,養血:1}),
+  D_('ezhu','莪朮',1,'活血','辛苦，溫',.6,['肝','脾'],{活血:2.5,行氣:1}),
+  D_('ruxiang','乳香',.8,'活血','辛苦，溫',.6,['心','肝','脾'],{活血:1.5,行氣:.5}),
+  D_('moyao','沒藥',.8,'活血','辛苦，平',0,['心','肝','脾'],{活血:1.5}),
+  D_('jianghuang','薑黃',1,'活血','辛苦，溫',.8,['脾','肝'],{活血:1.5,行氣:1}),
+  D_('xianhe','仙鶴草',1.5,'止血','苦澀，平',0,['心','肝'],{止血:2,補氣:.3}),
+  D_('baimaogen','白茅根',1.5,'止血','甘，寒',-1,['肺','胃','膀胱'],{止血:1.5,清熱:1,利水:.5}),
+  D_('cebai','側柏葉',1,'止血','苦澀，寒',-1,['肺','肝','脾'],{止血:2,清熱:.5}),
+  D_('oujie','藕節',1.5,'止血','甘澀，平',0,['肝','肺','胃'],{止血:1.5,活血:.3}),
+  D_('xiaoji','小薊',1.2,'止血','甘苦，涼',-.6,['心','肝'],{止血:2,清熱:1}),
+  D_('baiji','白及',1,'止血','苦甘澀，微寒',-.4,['肺','肝','胃'],{止血:2}),
+  D_('huashi','滑石',1.5,'利水','甘淡，寒',-1,['膀胱','肺','胃'],{利水:2,清熱:.5}),
+  D_('tongcao','通草',1,'利水','甘淡，微寒',-.4,['肺','胃'],{利水:1.5}),
+  D_('yinchen','茵陳',1.2,'利水','苦辛，微寒',-.6,['脾','胃','肝','膽'],{利水:1.5,清熱:1}),
+  D_('difuzi','地膚子',1,'利水','辛苦，寒',-.8,['腎','膀胱'],{利水:1,清熱:.5}),
+  D_('jinyinhua','金銀花',1.2,'清熱','甘，寒',-1,['肺','心','胃'],{清熱:2,解表:.5}),
+  D_('lianqiao','連翹',1.2,'清熱','苦，微寒',-.8,['肺','心','小腸'],{清熱:2,解表:.5}),
+  D_('pugongying','蒲公英',1.5,'清熱','苦甘，寒',-1,['肝','胃'],{清熱:2}),
+  D_('banlangen','板藍根',1.5,'清熱','苦，寒',-1.2,['心','胃'],{清熱:2}),
+  D_('shigao','石膏',2,'清熱','甘辛，大寒',-2,['肺','胃'],{清熱:2.5}),
+  D_('tianhuafen','天花粉',1.2,'清熱','甘微苦，微寒',-.6,['肺','胃'],{清熱:1,滋陰:1}),
+  D_('lugen','蘆根',1.5,'清熱','甘，寒',-1,['肺','胃'],{清熱:1.5,滋陰:.5}),
+  D_('digupi','地骨皮',1.2,'清熱','甘，寒',-1,['肺','肝','腎'],{清熱:1.5,滋陰:.5}),
+  D_('qinpi','秦皮',1,'清熱','苦澀，寒',-1,['肝','膽','大腸'],{清熱:1.5,明目:1}),
+  D_('yejuhua','野菊花',1,'清熱','苦辛，微寒',-.8,['肝','心'],{清熱:2,明目:.5}),
+  D_('dahuang','大黃',.6,'清熱','苦，寒',-1.8,['脾','胃','大腸','肝'],{清熱:2.5,活血:1}),
+  D_('jili','蒺藜',1,'平肝明目','辛苦，微溫',.3,['肝'],{平肝:1.5,明目:1,疏肝:.5}),
+  D_('daizheshi','代赭石',1.5,'平肝明目','苦，寒',-1,['肝','心'],{平肝:2.5}),
+  D_('gualou','瓜蔞',1.5,'化痰','甘微苦，寒',-1,['肺','胃','大腸'],{化痰:2,行氣:.5,清熱:.5}),
+  D_('jiegeng','桔梗',1,'化痰','苦辛，平',0,['肺'],{化痰:1.5,升提:.3}),
+  D_('kunbu','昆布',1.2,'化痰','鹹，寒',-.8,['肝','胃','腎'],{化痰:1.5,利水:.5}),
+  D_('haizao','海藻',1.2,'化痰','苦鹹，寒',-.8,['肝','胃','腎'],{化痰:1.5,利水:.5}),
+  D_('baiziren','柏子仁',1.2,'安神','甘，平',0,['心','腎','大腸'],{安神:1.5,養血:.5}),
+  D_('fushen','茯神',1.5,'安神','甘淡，平',0,['心','脾'],{安神:1.5,利水:.5}),
+  D_('wuweizi','五味子',.8,'安神','酸甘，溫',.4,['肺','心','腎'],{安神:1,滋陰:1}),
+  D_('jingjie','荊芥',1,'解表','辛，微溫',.4,['肺','肝'],{解表:1.5}),
+  D_('qianghuo','羌活',1,'解表','辛苦，溫',1,['膀胱','腎'],{解表:1.5,通頸:.8}),
+  D_('xixin','細辛',.3,'解表','辛，溫',1.2,['心','肺','腎'],{解表:1.5,溫陽:.5}),
+  D_('zisuye','紫蘇葉',1,'解表','辛，溫',.8,['肺','脾'],{解表:1.5,行氣:.5}),
+  D_('mahuang','麻黃',.6,'解表','辛微苦，溫',1.2,['肺','膀胱'],{解表:2,利水:.5}),
+  D_('renshen','人參',1,'補氣','甘微苦，微溫',.6,['脾','肺','心'],{補氣:3,安神:.5}),
+  D_('xiyangshen','西洋參',1,'補氣','甘微苦，涼',-.4,['心','肺','腎'],{補氣:1.5,滋陰:1.5}),
+  D_('dazao','大棗',1,'補氣','甘，溫',.4,['脾','胃'],{補氣:.8,養血:.5}),
+  D_('heshouwu','何首烏',1.5,'養血','苦甘澀，微溫',.3,['肝','腎'],{養血:2,滋陰:1,滋膩:.8}),
+  D_('ejiao','阿膠',1,'養血','甘，平',0,['肺','肝','腎'],{養血:2,止血:1,滋膩:1}),
+  D_('longyanrou','龍眼肉',1.2,'養血','甘，溫',.6,['心','脾'],{養血:1.5,安神:1}),
+  D_('huangjing','黃精',1.5,'滋陰補腎','甘，平',0,['脾','肺','腎'],{滋陰:1.5,補氣:1}),
+  D_('yuzhu','玉竹',1.2,'滋陰補腎','甘，微寒',-.4,['肺','胃'],{滋陰:1.5}),
+  D_('shashen','沙參',1.2,'滋陰補腎','甘微苦，微寒',-.6,['肺','胃'],{滋陰:1.5,清熱:.5}),
+  D_('guiban','龜板',1.5,'滋陰補腎','鹹甘，微寒',-.6,['肝','腎','心'],{滋陰:2,平肝:1,滋膩:.8}),
+  D_('duzhong','杜仲',1.2,'滋陰補腎','甘，溫',.6,['肝','腎'],{溫陽:1.5,平肝:.3}),
+  D_('sangjisheng','桑寄生',1.5,'滋陰補腎','苦甘，平',0,['肝','腎'],{滋陰:1,通頸:.3}),
+  D_('fupenzi','覆盆子',1.2,'滋陰補腎','甘酸，微溫',.4,['肝','腎'],{溫陽:1,明目:1}),
+  D_('chushizi','楮實子',1.2,'滋陰補腎','甘，寒',-.6,['肝','腎'],{滋陰:1.5,明目:1,利水:.5}),
+  D_('roucongrong','肉蓯蓉',1.2,'滋陰補腎','甘鹹，溫',.8,['腎','大腸'],{溫陽:2}),
+  D_('yinyanghuo','淫羊藿',1,'滋陰補腎','辛甘，溫',1,['肝','腎'],{溫陽:2}),
+  D_('buguzhi','補骨脂',1,'滋陰補腎','辛苦，溫',1.2,['腎','脾'],{溫陽:2}),
+  D_('fuzi','附子',.6,'溫裡','辛甘，大熱',2,['心','腎','脾'],{溫陽:3}),
+  D_('rougui','肉桂',.6,'溫裡','辛甘，大熱',1.8,['腎','脾','心','肝'],{溫陽:2.5,活血:.5}),
+  D_('ganjiang','乾薑',.8,'溫裡','辛，熱',1.6,['脾','胃','心','肺'],{溫陽:2.5,和胃:.5}),
+  D_('wuzhuyu','吳茱萸',.5,'溫裡','辛苦，熱',1.6,['肝','脾','胃'],{溫陽:2,和胃:1})
+);
+Object.assign(ZY,{
+  xgmm:'ㄒㄍㄇㄇㄙ',byty:'ㄅㄩㄊㄧㄙ',zsmm:'ㄗㄕㄇㄇㄊ',yqcm:'ㄧㄑㄘㄇㄊ',dzw:'ㄉㄓㄨ',bgt:'ㄅㄍㄊ',ljgt:'ㄌㄐㄍㄊㄊ',txyf:'ㄊㄒㄧㄈ',
+  gxzy:'ㄍㄒㄓㄩㄊ',gzfl:'ㄍㄓㄈㄌㄨ',sxs:'ㄕㄒㄙ',sqtw:'ㄕㄆㄏㄊ',nxdh:'ㄋㄒㄊ',xjyz:'ㄒㄐㄧㄗ',fjhq:'ㄈㄐㄏㄑㄊ',wpy:'ㄨㄆㄧ',srt:'ㄙㄖㄊ',
+  xbs:'ㄒㄅㄙ',qws:'ㄑㄨㄙ',lgs:'ㄌㄍㄙ',pjxd:'ㄆㄐㄒㄉㄧ',wwxd:'ㄨㄨㄒㄉㄧ',xfhm:'ㄒㄈㄏㄇㄧ',glxd:'ㄍㄌㄒㄉㄉ',mxgs:'ㄇㄒㄍㄕㄊ',
+  hlwd:'ㄏㄌㄨㄉㄊ',dtt:'ㄉㄊㄊ',hxzq:'ㄏㄒㄓㄑㄙ',bxxx:'ㄅㄒㄒㄒㄊ',hlej:['ㄏㄌㄜㄐㄊ','ㄏㄌㄚㄐㄊ'],bzyx:'ㄅㄗㄧㄒㄨ',
+  jfbd:'ㄐㄈㄅㄉㄙ',jwqh:'ㄐㄨㄑㄏㄊ',gzt:'ㄍㄓㄊ',ypfs:'ㄩㄆㄈㄙ',dgsy:'ㄉㄍㄕㄧㄙ',sqdb:'ㄕㄑㄉㄅㄊ',rsyr:'ㄖㄕㄧㄖㄊ',ygj:'ㄧㄍㄐ',dbyw:'ㄉㄅㄧㄨ',
+  ezw:'ㄦㄓㄨ',zyt:'ㄗㄧㄊ',yyqf:'ㄧㄧㄑㄈㄊ',lzt:'ㄌㄓㄊ',wzyt:'ㄨㄓㄩㄊ',
+  muxiang:'ㄇㄒ',wuyao:'ㄨㄧ',yanhusuo:'ㄧㄏㄙ',houpo:'ㄏㄆ',sharen:'ㄕㄖ',jixueteng:'ㄐㄒㄊ',ezhu:'ㄜㄓ',ruxiang:'ㄖㄒ',moyao:'ㄇㄧ',jianghuang:'ㄐㄏ',
+  xianhe:'ㄒㄏㄘ',baimaogen:'ㄅㄇㄍ',cebai:'ㄘㄅㄧ',oujie:'ㄡㄐ',xiaoji:'ㄒㄐ',baiji:'ㄅㄐ',huashi:'ㄏㄕ',tongcao:'ㄊㄘ',yinchen:'ㄧㄔ',difuzi:'ㄉㄈㄗ',
+  jinyinhua:'ㄐㄧㄏ',lianqiao:'ㄌㄑ',pugongying:'ㄆㄍㄧ',banlangen:'ㄅㄌㄍ',shigao:'ㄕㄍ',tianhuafen:'ㄊㄏㄈ',lugen:'ㄌㄍ',digupi:'ㄉㄍㄆ',qinpi:'ㄑㄆ',
+  yejuhua:'ㄧㄐㄏ',dahuang:'ㄉㄏ',jili:'ㄐㄌ',daizheshi:'ㄉㄓㄕ',gualou:'ㄍㄌ',jiegeng:'ㄐㄍ',kunbu:'ㄎㄅ',haizao:'ㄏㄗ',baiziren:'ㄅㄗㄖ',fushen:'ㄈㄕ',
+  wuweizi:'ㄨㄨㄗ',jingjie:'ㄐㄐ',qianghuo:'ㄑㄏ',xixin:'ㄒㄒ',zisuye:'ㄗㄙㄧ',mahuang:'ㄇㄏ',renshen:'ㄖㄕ',xiyangshen:'ㄒㄧㄕ',dazao:'ㄉㄗ',
+  heshouwu:'ㄏㄕㄨ',ejiao:['ㄜㄐ','ㄚㄐ'],longyanrou:'ㄌㄧㄖ',huangjing:'ㄏㄐ',yuzhu:'ㄩㄓ',shashen:'ㄕㄕ',guiban:'ㄍㄅ',duzhong:'ㄉㄓ',sangjisheng:'ㄙㄐㄕ',
+  fupenzi:'ㄈㄆㄗ',chushizi:'ㄔㄕㄗ',roucongrong:'ㄖㄘㄖ',yinyanghuo:'ㄧㄧㄏ',buguzhi:'ㄅㄍㄓ',fuzi:'ㄈㄗ',rougui:'ㄖㄍ',ganjiang:'ㄍㄐ',wuzhuyu:'ㄨㄓㄩ'});
+DRUGS.forEach(d=>{ const z=ZY[d.k]; d.zy=z?[].concat(z):[]; });
+// 大千鍵盤：英數模式下直接按注音鍵也可以
+const DAQIAN={'1':'ㄅ','q':'ㄆ','a':'ㄇ','z':'ㄈ','2':'ㄉ','w':'ㄊ','s':'ㄋ','x':'ㄌ','e':'ㄍ','d':'ㄎ','c':'ㄏ','r':'ㄐ','f':'ㄑ','v':'ㄒ',
+  '5':'ㄓ','t':'ㄔ','g':'ㄕ','b':'ㄖ','y':'ㄗ','h':'ㄘ','n':'ㄙ','u':'ㄧ','j':'ㄨ','m':'ㄩ','8':'ㄚ','i':'ㄛ','k':'ㄜ',',':'ㄝ','9':'ㄞ','o':'ㄟ',
+  'l':'ㄠ','.':'ㄡ','0':'ㄢ','p':'ㄣ',';':'ㄤ','/':'ㄥ','-':'ㄦ','3':'','4':'','6':'','7':''};
+function zyNorm(v){ return [...v].map(c=>{ const l=c.toLowerCase(); return l in DAQIAN?DAQIAN[l]:c==='一'?'ㄧ':c; }).join('').replace(/[\sˇˋˊ˙]/g,''); }
+const isZY=q=>/^[\u3105-\u3129]+$/.test(q);
+let cabCat='全部', cabQ='', cabHi=0;
+function cabList(){
+  const q=cabQ, zy=isZY(q);
+  let list=DRUGS.filter(d=>(cabCat==='全部'||(cabCat==='複方'?d.f:d.cat===cabCat)));
+  if(q) list=list.filter(d=>zy?d.zy.some(z=>z.startsWith(q)):d.n.includes(q));
+  if(q&&zy) list.sort((a,b)=>(b.zy.some(z=>z===q)-a.zy.some(z=>z===q)));
+  return list.filter(d=>d.f).concat(list.filter(d=>!d.f));
+}
+function cabExact(){ const L=cabList(), i=L.findIndex(d=>d.zy.includes(cabQ)||d.n===cabQ); return i<0?0:i; }
+function cabHTML(){
+  const L=cabList(), F=L.filter(d=>d.f), N=L.filter(d=>!d.f); cabHi=Math.min(cabHi,Math.max(0,L.length-1));
+  const btn=(d,i)=>`<button data-add="${d.k}" class="${d.f?'fx':''} ${i===cabHi&&cabQ?'hi':''}" title="${d.z||''}"><b>${d.n}</b> <small>${d.zy[0]||''}｜${d.f?'複方｜':''}${d.xw}｜${d.gui.join('')}</small></button>`;
+  return (F.length?`<div class="cabg"><span>複方</span>${F.map((d,i)=>btn(d,i)).join('')}</div>`:'')+
+         (N.length?`<div class="cabg"><span>單味藥</span>${N.map((d,i)=>btn(d,i+F.length)).join('')}</div>`:'')+
+         (L.length?'':'<span class="blank">找不到符合的藥</span>');
+}
+function rxAdd(k){ const d=DRUGS.find(x=>x.k===k); if(!d||S.rx.items.some(i=>i.k===k)) return;
+  const it={k,dose:d.std};
+  if(d.f){ const at=S.rx.items.findIndex(i=>!DRUGS.find(x=>x.k===i.k).f); at<0?S.rx.items.push(it):S.rx.items.splice(at,0,it); }
+  else S.rx.items.push(it); }
+// ---- 針灸：依經絡分類，含五輸穴、原穴、絡穴、郄穴、募穴、背俞與眼科常用穴（作用分數 AI 草稿）----
+// 每列：經｜穴名｜注音字首｜類別（空白分隔）｜作用
+const MERID=['手太陰肺經','手陽明大腸經','足陽明胃經','足太陰脾經','手少陰心經','手太陽小腸經','足太陽膀胱經','足少陰腎經','手厥陰心包經','手少陽三焦經','足少陽膽經','足厥陰肝經','督脈','任脈','經外奇穴'];
+const ACU_SRC=`
+手太陰肺經|少商|ㄕㄕ|井|清熱:1
+手太陰肺經|魚際|ㄩㄐ|滎|清熱:.8
+手太陰肺經|太淵|ㄊㄩ|輸 原|補氣:.5
+手太陰肺經|經渠|ㄐㄑ|經|解表:.3
+手太陰肺經|尺澤|ㄔㄗ|合|清熱:.8
+手太陰肺經|列缺|ㄌㄑ|絡|解表:.8,通頸:.5
+手太陰肺經|孔最|ㄎㄗ|郄|清熱:.5
+手陽明大腸經|商陽|ㄕㄧ|井|清熱:.8
+手陽明大腸經|二間|ㄦㄐ|滎|清熱:.5
+手陽明大腸經|三間|ㄙㄐ|輸|清熱:.5
+手陽明大腸經|合谷|ㄏㄍ|原|行氣:.5,解表:.5
+手陽明大腸經|陽谿|ㄧㄒ|經|清熱:.3
+手陽明大腸經|曲池|ㄑㄔ|合|清熱:1
+手陽明大腸經|偏歷|ㄆㄌ|絡|利水:.5
+手陽明大腸經|溫溜|ㄨㄌ|郄|清熱:.5
+手陽明大腸經|迎香|ㄧㄒ||解表:.5
+足陽明胃經|承泣|ㄔㄑ|眼周|明目:.8
+足陽明胃經|四白|ㄙㄅ|眼周|明目:.5
+足陽明胃經|頭維|ㄊㄨ||平肝:.3,明目:.3
+足陽明胃經|天樞|ㄊㄕ|募|行氣:.5,和胃:.5
+足陽明胃經|梁丘|ㄌㄑ|郄|和胃:.8
+足陽明胃經|足三里|ㄗㄙㄌ|合|補氣:.8,健脾:.5
+足陽明胃經|豐隆|ㄈㄌ|絡|化痰:1
+足陽明胃經|解谿|ㄐㄒ|經|清熱:.3
+足陽明胃經|衝陽|ㄔㄧ|原|健脾:.5
+足陽明胃經|陷谷|ㄒㄍ|輸|利水:.5
+足陽明胃經|內庭|ㄋㄊ|滎|清熱:1
+足陽明胃經|厲兌|ㄌㄉ|井|清熱:.5,安神:.3
+足太陰脾經|隱白|ㄧㄅ|井|健脾:.3
+足太陰脾經|大都|ㄉㄉ|滎|健脾:.3
+足太陰脾經|太白|ㄊㄅ|輸 原|健脾:.8
+足太陰脾經|公孫|ㄍㄙ|絡|和胃:.8,健脾:.3
+足太陰脾經|商丘|ㄕㄑ|經|健脾:.5,利水:.3
+足太陰脾經|三陰交|ㄙㄧㄐ||滋陰:.5,活血:.5
+足太陰脾經|地機|ㄉㄐ|郄|活血:.8
+足太陰脾經|陰陵泉|ㄧㄌㄑ|合|利水:1
+足太陰脾經|血海|ㄒㄏ||活血:1
+足太陰脾經|大包|ㄉㄅ|絡|行氣:.3
+手少陰心經|少海|ㄕㄏ|合|安神:.5
+手少陰心經|靈道|ㄌㄉ|經|安神:.5
+手少陰心經|通里|ㄊㄌ|絡|安神:.5
+手少陰心經|陰郄|ㄧㄒ|郄|滋陰:.5,安神:.3
+手少陰心經|神門|ㄕㄇ|輸 原|安神:1
+手少陰心經|少府|ㄕㄈ|滎|清熱:.5,安神:.3
+手少陰心經|少衝|ㄕㄔ|井|清熱:.8
+手太陽小腸經|少澤|ㄕㄗ|井|清熱:.5
+手太陽小腸經|前谷|ㄑㄍ|滎|清熱:.3
+手太陽小腸經|後谿|ㄏㄒ|輸|通頸:1
+手太陽小腸經|腕骨|ㄨㄍ|原|利水:.3
+手太陽小腸經|陽谷|ㄧㄍ|經|清熱:.3
+手太陽小腸經|養老|ㄧㄌ|郄|明目:1
+手太陽小腸經|支正|ㄓㄓ|絡|安神:.3,通頸:.3
+手太陽小腸經|小海|ㄒㄏ|合|通頸:.3
+足太陽膀胱經|睛明|ㄐㄇ|眼周|明目:1
+足太陽膀胱經|攢竹|ㄘㄓ|眼周|明目:.8
+足太陽膀胱經|天柱|ㄊㄓ||通頸:1.2
+足太陽膀胱經|心俞|ㄒㄕ|背俞|安神:.5
+足太陽膀胱經|膈俞|ㄍㄕ|背俞|活血:.8
+足太陽膀胱經|肝俞|ㄍㄕ|背俞|疏肝:.5,養血:.3
+足太陽膀胱經|膽俞|ㄉㄕ|背俞|疏肝:.3,清熱:.3
+足太陽膀胱經|脾俞|ㄆㄕ|背俞|健脾:.8
+足太陽膀胱經|腎俞|ㄕㄕ|背俞|滋陰:.5,補氣:.3
+足太陽膀胱經|委中|ㄨㄓ|合|活血:.8
+足太陽膀胱經|飛揚|ㄈㄧ|絡|通頸:.3
+足太陽膀胱經|跗陽|ㄈㄧ|郄|通頸:.3
+足太陽膀胱經|崑崙|ㄎㄌ|經|通頸:.8
+足太陽膀胱經|金門|ㄐㄇ|郄|安神:.3
+足太陽膀胱經|京骨|ㄐㄍ|原|通頸:.3
+足太陽膀胱經|束骨|ㄕㄍ|輸|通頸:.5
+足太陽膀胱經|足通谷|ㄗㄊㄍ|滎|通頸:.3
+足太陽膀胱經|至陰|ㄓㄧ|井|解表:.3
+足少陰腎經|湧泉|ㄩㄑ|井|平肝:.8
+足少陰腎經|然谷|ㄖㄍ|滎|清熱:.5,滋陰:.3
+足少陰腎經|太谿|ㄊㄒ|輸 原|滋陰:.8
+足少陰腎經|大鐘|ㄉㄓ|絡|安神:.3,滋陰:.3
+足少陰腎經|水泉|ㄕㄑ|郄|利水:.5
+足少陰腎經|照海|ㄓㄏ||滋陰:.8,安神:.3
+足少陰腎經|復溜|ㄈㄌ|經|滋陰:.5,利水:.3
+足少陰腎經|交信|ㄐㄒ|郄|活血:.3
+足少陰腎經|築賓|ㄓㄅ|郄|安神:.3
+足少陰腎經|陰谷|ㄧㄍ|合|滋陰:.3
+手厥陰心包經|曲澤|ㄑㄗ|合|清熱:.5
+手厥陰心包經|郄門|ㄒㄇ|郄|安神:.3,活血:.3
+手厥陰心包經|間使|ㄐㄕ|經|安神:.3,化痰:.3
+手厥陰心包經|內關|ㄋㄍ|絡|行氣:.5,安神:.5,和胃:.5
+手厥陰心包經|大陵|ㄉㄌ|輸 原|安神:.8
+手厥陰心包經|勞宮|ㄌㄍ|滎|清熱:.5,安神:.3
+手厥陰心包經|中衝|ㄓㄔ|井|清熱:.5
+手少陽三焦經|關衝|ㄍㄔ|井|清熱:.5
+手少陽三焦經|液門|ㄧㄇ|滎|清熱:.3
+手少陽三焦經|中渚|ㄓㄓ|輸|通頸:.3,明目:.3
+手少陽三焦經|陽池|ㄧㄔ|原|利水:.3
+手少陽三焦經|外關|ㄨㄍ|絡|解表:.5,通頸:.3
+手少陽三焦經|支溝|ㄓㄍ|經|行氣:.8
+手少陽三焦經|會宗|ㄏㄗ|郄|通頸:.2
+手少陽三焦經|天井|ㄊㄐ|合|化痰:.3
+手少陽三焦經|翳風|ㄧㄈ||解表:.3
+手少陽三焦經|絲竹空|ㄙㄓㄎ|眼周|明目:.8
+足少陽膽經|瞳子髎|ㄊㄗㄌ|眼周|明目:.8
+足少陽膽經|陽白|ㄧㄅ|眼周|明目:.5
+足少陽膽經|頭臨泣|ㄊㄌㄑ||明目:.5
+足少陽膽經|目窗|ㄇㄔ||明目:.5
+足少陽膽經|風池|ㄈㄔ||通頸:1.5
+足少陽膽經|肩井|ㄐㄐ||通頸:1
+足少陽膽經|陽陵泉|ㄧㄌㄑ|合|疏肝:.8
+足少陽膽經|陽交|ㄧㄐ|郄|安神:.3
+足少陽膽經|外丘|ㄨㄑ|郄|通頸:.3
+足少陽膽經|光明|ㄍㄇ|絡|明目:.5
+足少陽膽經|陽輔|ㄧㄈ|經|清熱:.3
+足少陽膽經|丘墟|ㄑㄒ|原|疏肝:.5
+足少陽膽經|足臨泣|ㄗㄌㄑ|輸|疏肝:.5
+足少陽膽經|俠谿|ㄒㄒ|滎|清熱:.5,平肝:.3
+足少陽膽經|足竅陰|ㄗㄑㄧ|井|清熱:.3
+足厥陰肝經|大敦|ㄉㄉ|井|疏肝:.3
+足厥陰肝經|行間|ㄒㄐ|滎|疏肝:.5,清熱:.5
+足厥陰肝經|太衝|ㄊㄔ|輸 原|疏肝:1
+足厥陰肝經|中封|ㄓㄈ|經|疏肝:.3
+足厥陰肝經|蠡溝|ㄌㄍ|絡|疏肝:.5
+足厥陰肝經|中都|ㄓㄉ|郄|疏肝:.3,活血:.3
+足厥陰肝經|曲泉|ㄑㄑ|合|養血:.5,滋陰:.3
+足厥陰肝經|章門|ㄓㄇ|募|健脾:.5,疏肝:.3
+足厥陰肝經|期門|ㄑㄇ|募|疏肝:.8,行氣:.5
+督脈|長強|ㄔㄑ|絡|安神:.2
+督脈|大椎|ㄉㄓ||清熱:.8,通頸:.5
+督脈|風府|ㄈㄈ||通頸:.8
+督脈|百會|ㄅㄏ||升提:1
+督脈|上星|ㄕㄒ||明目:.5,清熱:.3
+督脈|神庭|ㄕㄊ||安神:.8
+任脈|關元|ㄍㄩ|募|補氣:.8,溫陽:.8
+任脈|氣海|ㄑㄏ||補氣:1
+任脈|中脘|ㄓㄨ|募|和胃:1,化痰:.5
+任脈|鳩尾|ㄐㄨ|絡|安神:.5
+任脈|膻中|ㄉㄓ ㄕㄓ|募|行氣:1
+經外奇穴|印堂|ㄧㄊ||安神:.8,明目:.3
+經外奇穴|太陽|ㄊㄧ|眼周|明目:.5
+經外奇穴|魚腰|ㄩㄧ|眼周|明目:.5
+經外奇穴|球後|ㄑㄏ|眼周|明目:1
+經外奇穴|四神聰|ㄙㄕㄘ||安神:1
+經外奇穴|翳明|ㄧㄇ||明目:.8,安神:.3
+經外奇穴|安眠|ㄢㄇ||安神:1`;
+const ACU=ACU_SRC.trim().split('\n').map(l=>{ const [j,n,zy,t,e]=l.split('|'), ef={};
+  (e||'').split(',').filter(Boolean).forEach(x=>{ const [a,b]=x.split(':'); ef[a]=+b; });
+  return {k:n,n,j,zy:zy.split(' ').filter(Boolean),t:t.split(' ').filter(Boolean),e:ef}; });
+const ACU_F=[['全部',()=>true],['五輸穴',a=>a.t.some(x=>'井滎輸經合'.includes(x))],['原穴',a=>a.t.includes('原')],['絡穴',a=>a.t.includes('絡')],['郄穴',a=>a.t.includes('郄')],['募穴',a=>a.t.includes('募')],['背俞',a=>a.t.includes('背俞')],['眼周',a=>a.t.includes('眼周')]];
+let acuF='全部', acuQ='', acuHi=0;
+function acuList(){ const f=ACU_F.find(x=>x[0]===acuF)[1], q=acuQ, zy=isZY(q);
+  return MERID.flatMap(m=>ACU.filter(a=>a.j===m&&f(a)&&(!q||(zy?a.zy.some(z=>z.startsWith(q)):a.n.includes(q))))); }
+function acuExact(){ const L=acuList(), i=L.findIndex(a=>a.zy.includes(acuQ)||a.n===acuQ); return i<0?0:i; }
+function acuHTML(){
+  const L=acuList(); acuHi=Math.min(acuHi,Math.max(0,L.length-1));
+  const chip=a=>`<button data-acu="${a.k}" class="${S.rx.acu.has(a.k)?'on':''} ${acuQ&&L[acuHi]===a?'hi':''}" title="${a.t.join('、')}">${a.n}${a.t.length?`<sup>${a.t.filter(x=>x!=='眼周').join('')}</sup>`:''}</button>`;
+  const html=MERID.filter(m=>L.some(a=>a.j===m)).map(m=>`<div class="mer"><b>${m}</b><span class="chips">${L.filter(a=>a.j===m).map(chip).join('')}</span></div>`).join('');
+  return html||'<span class="blank">找不到符合的穴位</span>';
+}
+function acuToggle(k){ S.rx.acu.has(k)?S.rx.acu.delete(k):S.rx.acu.add(k); }
+function bindAcu(){ $$('#hisFull [data-acu]').forEach(b=>b.onclick=()=>{ acuToggle(b.dataset.acu); renderHIS(); }); }
+function bindAcuQ(){
+  const q=$('#acuQ'); if(!q) return;
+  const redraw=()=>{ $('#acuList').innerHTML=acuHTML(); bindAcu(); };
+  q.oninput=e=>{ if(e.isComposing) return; const v=zyNorm(q.value); if(v!==q.value) q.value=v; acuQ=v; acuHi=acuExact(); redraw(); };
+  q.addEventListener('compositionend',()=>{ acuQ=zyNorm(q.value); q.value=acuQ; acuHi=acuExact(); redraw(); });
+  q.onkeydown=e=>{ const L=acuList();
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); acuHi=Math.max(0,Math.min(L.length-1,acuHi+(e.key==='ArrowDown'?1:-1))); redraw(); }
+    else if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); if(acuQ&&L[acuHi]){ acuToggle(L[acuHi].k); acuQ=''; acuHi=0; renderHIS(); $('#acuQ').focus(); } }
+    else if(e.key==='Escape'){ acuQ=''; acuHi=0; q.value=''; redraw(); } };
+}
+function hisRX(){
+  const cats=['全部','複方','疏肝理氣','活血','利水','清熱','平肝明目','化痰','安神','解表','補氣','養血','滋陰補腎','止血','溫裡'];
+  const tot=S.rx.items.reduce((a,i)=>a+(+i.dose||0),0);
+  return `<div class="grid">
+   <div>
+     <h4>藥櫃（科學中藥）</h4>
+     <div style="margin:0 0 6px"><input type="search" id="cabQ" autocomplete="off" placeholder="注音字首（ㄒㄧㄙ＝逍遙散）或藥名，按 Enter 加入" value="${cabQ}" style="width:100%;font-size:16px"></div>
+     <div class="tip" style="margin-bottom:6px">輸入每個字注音的第一個符號。英數模式下直接按大千注音鍵即可（例：v u n ＝ ㄒㄧㄙ）。↑↓ 選擇，Enter 加入，Esc 清除。</div>
+     <div class="chips">${cats.map(c=>`<button data-cat="${c}" class="${cabCat===c?'on':''}">${c}</button>`).join('')}</div>
+     <div class="cab" id="cabList">${cabHTML()}</div>
+     <h4 style="margin-top:10px">針灸（依經絡）</h4>
+     <div style="margin:0 0 6px"><input type="search" id="acuQ" autocomplete="off" placeholder="穴位注音字首（ㄊㄔ＝太衝）或穴名，Enter 下針／取消" value="${acuQ}" style="width:100%;font-size:16px"></div>
+     <div class="chips" style="margin-bottom:4px">${ACU_F.map(([f])=>`<button data-af="${f}" class="${acuF===f?'on':''}">${f}</button>`).join('')}</div>
+     <div class="acus" id="acuList">${acuHTML()}</div>
+     <div class="tip">右上小字：井滎輸經合＝五輸穴，原、絡、郄、募、背俞。共 ${ACU.length} 穴。</div>
+     <h4 style="margin-top:10px">醫囑與衛教</h4>
+     ${ORDERS.map(o=>`<label><input type="checkbox" data-ord="${o.k}" ${S.rx.orders.has(o.k)?'checked':''}> ${o.t}</label>`).join('')}
+   </div>
+   <div>
+     <h4>處方（每日量，分三次飯後服）</h4>${S.visit===2?'<div class="tip" style="margin-bottom:4px">已帶入上次處方。依這次的變化增刪、改劑量。</div>':''}
+     <table class="rxt"><tr><th>品項</th><th>每日 g</th><th></th></tr>
+       ${S.rx.items.map((it,i)=>{const d=DRUGS.find(x=>x.k===it.k); return `<tr class="${d.f?'fxrow':''}"><td>${d.n}${d.f?' <span class="tag">複方</span>':''}</td><td><input type="number" min="0.5" max="12" step="0.5" value="${it.dose}" data-dose="${i}"></td><td><button data-del="${i}" style="font-size:12px;padding:1px 8px">刪</button></td></tr>`;}).join('')||'<tr><td colspan="3" class="blank">從左邊藥櫃點藥或輸入注音加入（複方排上面，單味藥依序往下）</td></tr>'}
+       <tr><th>合計</th><th>${tot.toFixed(1)} g／日</th><th></th></tr></table>
+     ${S.rx.acu.size?`<div style="margin:6px 0">針：${ACU.filter(a=>S.rx.acu.has(a.k)).map(a=>a.n).join('、')}</div>`:''}
+     <div style="margin:6px 0">天數 <select id="days">${[7,14].map(d=>`<option ${S.rx.days===d?'selected':''}>${d}</option>`).join('')}</select> 天</div>
+     ${$('#easy').checked?`<h4 style="margin-top:8px">藥力分析 <span class="tag d">入門提示．AI草稿</span></h4>${analysisHTML(analyze())}`:''}
+     <div style="margin-top:12px;text-align:right"><button class="btn2 big" id="send">${S.visit===2?'回診處方開好，進入治療作戰':'處方開好，進入治療作戰'}</button></div>
+     <p id="sendMsg" class="warn"></p>
+   </div></div>`;
+}
+function bindCab(){ $$('#hisFull [data-add]').forEach(b=>b.onclick=()=>{ rxAdd(b.dataset.add); renderHIS(); }); }
+function bindCabQ(){
+  const q=$('#cabQ'); if(!q) return;
+  q.oninput=e=>{ if(e.isComposing) return; const v=zyNorm(q.value); if(v!==q.value) q.value=v; cabQ=v; cabHi=cabExact(); $('#cabList').innerHTML=cabHTML(); bindCab(); };
+  q.addEventListener('compositionend',()=>{ cabQ=zyNorm(q.value); q.value=cabQ; cabHi=cabExact(); $('#cabList').innerHTML=cabHTML(); bindCab(); });
+  q.onkeydown=e=>{ const L=cabList();
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); cabHi=Math.max(0,Math.min(L.length-1,cabHi+(e.key==='ArrowDown'?1:-1))); $('#cabList').innerHTML=cabHTML(); bindCab(); }
+    else if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); if(cabQ&&L[cabHi]){ rxAdd(L[cabHi].k); cabQ=''; cabHi=0; renderHIS(); $('#cabQ').focus(); } }
+    else if(e.key==='Escape'){ cabQ=''; cabHi=0; q.value=''; $('#cabList').innerHTML=cabHTML(); bindCab(); } };
+}
+function analyze(only){
+  const p={}, gui={}; let hw=0, hs=0;
+  const items=only?S.rx.items.filter(i=>only.includes('d:'+i.k)):S.rx.items, acus=only?[...S.rx.acu].filter(k=>only.includes('a:'+k)):[...S.rx.acu];
+  items.forEach(it=>{ const d=DRUGS.find(x=>x.k===it.k); const w=Math.min((+it.dose||0)/d.std,1.6);
+    Object.entries(d.e).forEach(([k,v])=>p[k]=(p[k]||0)+v*w);
+    d.gui.forEach(g=>gui[g]=(gui[g]||0)+w); hw+=w; hs+=d.heat*w; });
+  acus.forEach(k=>{ const a=ACU.find(x=>x.k===k); Object.entries(a.e).forEach(([t,v])=>p[t]=(p[t]||0)+v); });
+  const cov={}; let num=0, den=0;
+  Object.entries(NEED).forEach(([k,n])=>{ cov[k]=(p[k]||0)/n; num+=n*Math.min(cov[k],1); den+=n; });
+  const flags=Object.entries(AVOID).filter(([k,a])=>(p[k]||0)>a.max).map(([k])=>k);
+  const tot=items.reduce((a,i)=>a+(+i.dose||0),0);
+  return {p,cov,score:den?num/den:0,flags,heat:hw?hs/hw:0,gui,tot};
+}
+function analysisHTML(A){
+  const row=(k,v,need,bad)=>{ const max=Math.max(need*1.6,3.5), w=Math.min(v/max*100,100);
+    return `<div class="r"><span>${k}</span><div class="track"><div class="fill ${bad?'bad':''}" style="width:${w}%"></div>${need?`<div class="need" style="left:${need/max*100}%"></div>`:''}</div><span>${v.toFixed(1)}${need?'／'+need:''}</span></div>`; };
+  const g=Object.entries(A.gui).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k])=>k).join('、')||'無';
+  const hx=Math.max(-2,Math.min(2,A.heat));
+  return `<div class="bars">
+    ${Object.entries(NEED).map(([k,n])=>row(k,A.p[k]||0,n,false)).join('')}
+    <div style="margin:6px 0 2px;color:#a8302a">要避開</div>
+    ${Object.entries(AVOID).map(([k,a])=>row(k,A.p[k]||0,a.max,(A.p[k]||0)>a.max)).join('')}
+    <div style="margin-top:6px">整張方的寒熱：${hx<-.8?'偏寒':hx<-.2?'微涼':hx<=.3?'平':hx<=.8?'微溫':'偏熱'}</div><div class="meter"><i style="left:calc(${(hx+2)/4*100}% - 2px)"></i></div>
+    <div style="margin-top:6px">歸經集中在：${g}</div>
+    <div style="margin-top:4px">病機吻合度：<b>${Math.round(A.score*100)}%</b>　合計 ${A.tot.toFixed(1)} g／日${A.tot>20?'<span class="warn">（偏重）</span>':''}</div>
+    <div class="blank" style="margin-top:4px">黑線是這位病人需要的量。作用分數是 AI 草稿，要佑彥定。</div></div>`;
+}
+function bindHIS(){
+  bindBJ();
+  $$('#hisFull [data-dx]').forEach(s=>s.onchange=()=>{ S.dx[s.dataset.dx]=s.value; });
+  $$('#hisFull [data-cat]').forEach(b=>b.onclick=()=>{ cabCat=b.dataset.cat; renderHIS(); });
+  bindCabQ(); bindCab();
+  $$('#hisFull [data-del]').forEach(b=>b.onclick=()=>{ S.rx.items.splice(+b.dataset.del,1); renderHIS(); });
+  $$('#hisFull [data-dose]').forEach(inp=>inp.onchange=()=>{ S.rx.items[+inp.dataset.dose].dose=Math.max(.5,+inp.value||.5); renderHIS(); });
+  bindAcuQ(); bindAcu(); $$('#hisFull [data-af]').forEach(b=>b.onclick=()=>{ acuF=b.dataset.af; renderHIS(); });
+  $$('#hisFull [data-ord]').forEach(c=>c.onchange=()=>{ c.checked?S.rx.orders.add(c.dataset.ord):S.rx.orders.delete(c.dataset.ord); });
+  const d=$('#days'); if(d) d.onchange=()=>{ S.rx.days=+d.value; };
+  const s=$('#send'); if(s) s.onclick=send;
+}
+$('#easy').onchange=()=>{ if($('#ovlHIS').classList.contains('show')) renderHIS(); };
+
+/* =================== 治療作戰：處方裡的每味藥、每一針都是一支部隊 =================== */
+// 規則取自佑彥講座（用藥就是用兵；清、通、補；關卡路徑；先病性再病位；先通再補；往上壅忌升提；主攻先後）。處方裡的藥與針全部上場，玩家決定出兵順序。
+// 係數與初始狀態是 AI 草稿，待佑彥審。
+
+const EFX_TXT={疏肝:'鬆全身鬱滯',行氣:'通胸口',通頸:'開頸部',活血:'化瘀，通顱底與眼',利水:'消眼脹',安神:'安神',
+  升提:'往上提',滋膩:'滋膩',補氣:'補',養血:'補',滋陰:'補',健脾:'健脾',明目:'明目',清熱:'清熱',平肝:'平肝',化痰:'化痰',和胃:'和胃',解表:'解表散風',溫陽:'溫陽',止血:'止血'};
+function btUnits(){
+  const u=[];
+  S.rx.items.forEach(it=>{ const d=DRUGS.find(x=>x.k===it.k), w=Math.min((+it.dose||0)/d.std,1.6), e={};
+    Object.entries(d.e).forEach(([k,v])=>e[k]=v*w);
+    u.push({id:'d:'+d.k,n:d.n,cost:d.f?2:1,tag:d.f?'主方':'藥',e}); });
+  S.rx.acu.forEach(k=>{ const a=ACU.find(x=>x.k===k), e={}; Object.entries(a.e).forEach(([t,v])=>e[t]=v*1.5);
+    u.push({id:'a:'+k,n:a.n,cost:1,tag:'針',e}); });
+  u.forEach(x=>{ const e=x.e, tong=(e.疏肝||0)+(e.行氣||0)+(e.通頸||0)+(e.活血||0)+(e.安神||0)*.5,
+      qing=(e.利水||0)+(e.清熱||0)+(e.化痰||0), bu=(e.補氣||0)+(e.養血||0)+(e.滋陰||0)+(e.健脾||0)+(e.溫陽||0);
+    x.type=(e.升提||0)>=1.5?'sheng':[['tong',tong],['qing',qing],['bu',bu]].sort((a,b)=>b[1]-a[1])[0][0];
+    x.d=Object.entries(e).filter(([k,v])=>v>=.5).sort((a,b)=>b[1]-a[1]).map(([k])=>EFX_TXT[k]||k).filter((t,i,a)=>a.indexOf(t)===i).slice(0,4).join('、'); });
+  return u;
+}
+function btFresh(){ const st=S.btStart||BT0; S.bt={yu:st.yu,ap:BT0.ap,nodes:st.nodes.map(n=>({...n,jam:false})),units:btUnits(),played:[],log:[],bad:new Set(),fl:[],early:[]}; }
+function btN(k){ return S.bt.nodes.find(n=>n.k===k); }
+function btPlay(u){
+  const B=S.bt, e=u.e, m=[], disc=B.yu>=2?.5:1;
+  const dec=(k,amt,f)=>{ f=f||'du'; const n=btN(k), b=n[f]; n[f]=Math.max(0,n[f]-amt); if(b-n[f]>.05){ if(f==='du') n.jam=false; B.fl.push(k); return true; } return false; };
+  const local=(e.行氣||0)+(e.通頸||0)+(e.活血||0)>=.8;
+  if(local&&B.yu>=2&&!((e.疏肝||0)>=1.5)) B.early.push(u.n);
+  const yuA=(e.疏肝||0)/2.5+(e.安神||0)*.25+(e.行氣||0)*.15;
+  if(yuA>=.1){ B.yu=Math.max(0,B.yu-yuA); m.push('全身的鬱滯鬆了一些'); }
+  if((e.行氣||0)>=.3&&dec('chest',e.行氣*.6*disc)) m.push('胸口通了一點');
+  if((e.通頸||0)>=.3){ dec('neck',e.通頸*.9*disc); dec('skull',e.通頸*.3*disc); m.push('頸部、顱底鬆開'); }
+  if((e.活血||0)>=.3){ dec('skull',e.活血*.25*disc); dec('eye',e.活血*.25*disc); m.push('化瘀，顱底與眼的路通了一點'); }
+  if((e.利水||0)>=.3&&dec('eye',e.利水*.35)) m.push('眼珠的脹減了一些');
+  if((e.明目||0)>=.5) dec('eye',e.明目*.2,'xu');
+  if(local&&disc<1) m.push('<span class="warn">（全身的鬱滯還緊，局部疏通的效果打了對折）</span>');
+  const below=B.nodes.filter(n=>n.k!=='eye'&&n.du>=1.5);
+  if((e.升提||0)>=.5){
+    if(below.length){ below.forEach(n=>{ n.du=Math.min(3,n.du+.5); n.jam=true; B.fl.push(n.k); }); const ey=btN('eye'); ey.du=Math.min(3,ey.du+.6); B.fl.push('eye'); B.bad.add('up');
+      m.push(`<span class="warn">氣血被往上提，卻卡在${below.map(n=>n.n).join('、')}，那一關塞住了，眼更脹。他是往上壅的人，不能再升提。</span>`); }
+    else { dec('eye',e.升提*.3,'xu'); m.push('路已經開了，往上提的力量把氣血送到眼睛。'); }
+  }
+  const bu=(e.補氣||0)+(e.養血||0)+(e.滋陰||0)+(e.溫陽||0);
+  if((e.滋膩||0)>=.5&&below.length){ const c=below[0]; c.jam=true; c.du=Math.min(3,c.du+.5); B.fl.push(c.k); B.bad.add('greasy');
+    m.push(`<span class="warn">路還沒開就補，滋膩的藥堵在${c.n}，他說胸口悶悶的。先通再補。</span>`); }
+  else if(bu>=1&&bu>(e.疏肝||0)+(e.行氣||0)+(e.活血||0)&&!((e.升提||0)>=.5&&below.length)){ if(below.length) m.push('路還沒開，補的力量送不上去。'); else if(dec('eye',bu*.2,'xu')) m.push('路通了，補進去的送到了眼睛。'); }
+  if(S.fire&&(e.清熱||0)>=.8){ B.yu=Math.max(0,B.yu-e.清熱*.12); m.push('鬱久化出的火清掉一些（口苦、心煩會退）'); }
+  else if((e.清熱||0)>=1.5) m.push('他的脹是堵出來的，不是火燒出來的，清熱的藥使不上力。');
+  if(!m.length) m.push('這一兵在這條路上用不上力。');
+  B.ap-=u.cost; B.played.push(u.id); B.log.push(`<b>${u.n}</b>：${m.join('；')}`);
+}
+function pips2(v,cls){ return `<span class="pips ${cls}">`+[0,1,2].map(i=>`<i class="${v>=i+.5?'on':''}"></i>`).join('')+'</span>'; }
+function openBattle(){ btFresh(); $('#ovlBT').classList.add('show'); renderBT(); hud(); }
+function renderBT(){
+  const B=S.bt, easy=$('#easy').checked;
+  $('#btBody').innerHTML=`<div class="bt">
+   <div class="lead">${S.visit===2?'<b>回診作戰</b>：上次結束時的關卡狀態，過了一週有些又回堵了一點。':''}氣血要從薦椎一關一關往上送到眼睛。黑點是「堵」，黃點是「虛」。你處方裡的每一味藥、每一針都是一支部隊，全部都會上場；你要決定的是<b>出兵的先後</b>（先攻哪裡、後補哪裡），順序會影響效果。</div>
+   <div class="grid2">
+    <div>
+     <div class="btm">${BT0.yuName}${pips2(B.yu,'du')}</div>
+     <div class="path">${B.nodes.map(n=>`<div class="node ${n.k==='eye'?'eye':''} ${n.jam?'jam':''}" data-k="${n.k}"><div class="dot">${n.n}</div>
+       <div class="st">堵${pips2(n.du,'du')}　虛${pips2(n.xu,'xu')}${n.jam?'　<b class="warn">塞住</b>':''}</div></div>`).join('')}</div>
+    </div>
+    <div>
+     <div class="units">${B.units.map(u=>{ const used=B.played.includes(u.id);
+       return `<button class="unit ${u.type}" data-u="${u.id}" ${used||B.done?'disabled':''}><b><span class="tag">${u.tag}</span>${u.n}${used?`<span class="cost">${B.played.indexOf(u.id)+1}</span>`:''}</b>${u.d||'（作用不明顯）'}${used?'<span class="used">已出兵</span>':''}</button>`; }).join('')||'<p class="blank">處方是空的。</p>'}</div>
+     <ul class="rules">${easy?'<li>先病性、再病位：全身的鬱滯沒鬆，局部疏通打對折。</li><li>先通再補：路沒開就補，那一關會塞住。</li><li>往上壅的人不能再升提。</li>':'<li>規則要自己摸索；開「入門提示」會列出規則。</li>'}</ul>
+     <div class="log">${B.log.length?B.log.map(t=>`<p>・${t}</p>`).join(''):(S.visit===2?'<p>'+CASE.alt+'又坐上診療椅。這次的處方，你要怎麼排？</p>':'<p>'+CASE.alt+'坐在診療椅上，眉頭鎖著，肩膀聳著。你要先從哪裡下手？</p>')}</div>
+     <div class="row"><button id="btBack" ${B.played.length?'disabled':''}>回處方修改</button><button id="btUndo" ${B.played.length?'':'disabled'}>全部重排</button><button class="go" id="btEnd" ${B.played.length<B.units.length?'disabled':''}>${B.played.length<B.units.length?'還有 '+(B.units.length-B.played.length)+' 支部隊沒出兵':'結束這次門診，等回診'}</button></div>
+     <p class="tip">作戰規則與係數是 AI 草稿，待佑彥審。</p>
+    </div></div></div>`;
+  B.fl.forEach(k=>{ const el=$(`#btBody .node[data-k="${k}"] .st`); if(el) el.classList.add('flash'); }); B.fl=[];
+  $$('#btBody [data-u]').forEach(b=>b.onclick=()=>{ const u=B.units.find(x=>x.id===b.dataset.u); btPlay(u); renderBT(); const l=$('#btBody .log'); l.scrollTop=1e5; });
+  $('#btBack').onclick=()=>{ $('#ovlBT').classList.remove('show'); S.bt=null; S.hisTab='rx'; openHIS(); };
+  $('#btUndo').onclick=()=>{ btFresh(); renderBT(); };
+  $('#btEnd').onclick=()=>{ if(B.played.length<B.units.length) return; B.done=true; $('#ovlBT').classList.remove('show'); S.visit===2?finishVisit2():finishVisit(); };
+}
+function btReview(R){
+  const B=S.bt, order=B.played.map(id=>B.units.find(u=>u.id===id).n), skip=B.units.filter(u=>!B.played.includes(u.id)).map(u=>u.n);
+  const st=B.nodes.map(n=>`${n.n} 堵 ${n.du.toFixed(1)}${n.jam?'（塞住）':''}`).join('、');
+  const tips=[];
+  if(B.early.length) tips.push(`「${B.early.join('、')}」出得太早：全身的鬱滯還沒鬆，局部疏通只發揮一半。先病性、再病位。`);
+  if(B.bad.has('up')) tips.push('升提的藥在關卡還堵著時用，氣血往上衝卻卡在半路，眼更脹。');
+  if(B.bad.has('greasy')) tips.push('路還沒開就用滋膩的補藥，堵在胸口。先通再補。');
+  if(btN('neck').du>1.2) tips.push('頸部這一關還堵著：氣血送不上眼睛（風池；葛根可以，但它也升，量要小）。');
+  if(B.yu>1.5) tips.push('全身的鬱滯還緊：太衝、主方的疏肝要先上。');
+  return `<div class="sec"><h3>四之二、治療作戰</h3>
+    <p>出兵順序：${order.join(' → ')||'（沒有出兵）'}${skip.length?'；這次沒用：'+skip.join('、'):''}</p>
+    <p>結束時：鬱滯 ${B.yu.toFixed(1)}／3；${st}</p>
+    ${tips.length?'<ul>'+tips.map(t=>`<li class="no-t">${t}</li>`).join('')+'</ul>':'<p class="ok-t">順序對了：先鬆全身的鬱滯，再一關一關打開，沒有在路沒開時補或升提。</p>'}
+    <p>師父：用藥就是用兵。同樣一張方子，主攻的先後一換，結果就不同：先鬆全身，再開關卡，最後才補。</p>
+    <p class="tip">（作戰規則與師父的話是 AI 草稿，待審）</p></div>`;
+}
+/* =================== 送出、回診、講評 =================== */
+function send(){
+  if(S.visit===2) return send2();
+  const miss=Object.keys(DXO).filter(k=>!S.dx[k]);
+  if(miss.length){ $('#sendMsg').textContent='「診斷」還有沒選的：'+miss.map(k=>DXO[k].n).join('、'); return; }
+  if(!bjDone()){ $('#sendMsg').textContent='「病機板」四個要素的結論還沒填完。'; return; }
+  if(!S.rx.items.length&&!S.rx.acu.size){ $('#sendMsg').textContent='處方是空的：至少開一味藥或一個穴位。'; return; }
+  if(S.phase!=='free') return;
+  $('#ovlHIS').classList.remove('show'); openBattle();
+}
+function finishVisit(){
+  S.result=judge(); $('#ovlHIS').classList.remove('show'); S.phase='leave'; $('#stage').classList.remove('free'); $('#pat').classList.remove('free'); hud();
+  const er=S.rx.orders.has('er');
+  talk([{who:'doc',t:er?'你今天先去醫院急診，請眼科再評估一次。':'藥先吃'+S.rx.days+'天，照我交代的做，一週後回來。'},
+        {who:'pat',face:'p-wen-s-n-a',t:er?'急診？眼科醫師說不急啊……好吧，我先去。':'好，謝謝醫師。我回去試試看。'}],()=>{
+    const p=$('#pat'); p.className='fig leave'; $('#more').hidden=true; $('#acts').hidden=true;
+    setTimeout(()=>{ $('#fade').textContent='一 週 後'; $('#fade').classList.add('show');
+      setTimeout(()=>{ p.className='fig'; $('#fade').classList.remove('show'); startDay2(); },1800); },2300);
+  });
+}
+function judge(){
+  const B=S.bt, A=analyze(B.played), O=S.rx.orders, R={A,notes:[]};
+  R.stop=O.has('stop'); R.er=O.has('er');
+  R.mustMiss=ORDERS.filter(o=>o.must&&!O.has(o.k));
+  R.good=ORDERS.filter(o=>o.good&&O.has(o.k)).length;
+  R.dxOk={}; Object.entries(DXO).forEach(([k,d])=>R.dxOk[k]=S.dx[k]===d.r?1:(d.half&&S.dx[k]===d.half?.5:0));
+  R.up=B.bad.has('up'); R.greasy=B.bad.has('greasy'); R.cold=A.flags.includes('清熱');
+  const nk=btN('neck').du, ch=btN('chest').du, jam=B.nodes.some(n=>n.jam);
+  R.heavy=A.tot>20; R.bj=bjScore();
+  if(R.stop) R.out='stop'; else if(R.er) R.out='er'; else if(R.up) R.out='up'; else if(R.greasy) R.out='greasy'; else if(R.cold) R.out='cold';
+  else if(!jam&&B.yu<=1.5&&nk<=1.2&&ch<=1.5&&A.score>=.5&&R.good>=2) R.out='best';
+  else if(B.yu<=2.2&&(nk<=2||ch<=1.5)&&A.score>=.3) R.out='mid'; else R.out='low';
+  return R;
+}
+
+function followUp(){
+  const R=S.result, o=OUT[R.out], p=$('#pat');
+  $('#patImg').src=IMG+CASE.img; p.className='fig walk';
+  talk([{who:'sys',t:'護理師：「'+CASE.alt+'回診。」'}]); $('#more').hidden=true;
+  setTimeout(()=>{ p.className='fig seated';
+    talk([{who:'pat',face:o.face,t:o.lines[0]},{who:'sys',t:o.lines[1]},
+          {who:'sys',t:'今天的門診結束。下班後，師父在病歷室等你。',act:()=>{}}],()=>{
+      S.phase='done'; $('#line').innerHTML='今天的門診結束。'; $('#acts').innerHTML='<button class="go" id="toRev">到病歷室聽師父講評</button>'; $('#acts').hidden=false;
+      $('#toRev').onclick=openReview; });
+  },2700);
+}
+
+/* =================== 病歷室：你的病歷與師父的示範病歷並排 =================== */
+// 示範病歷的四診、報告、四要素、診斷、加減取自病例庫已審內容與上面的答案；處方劑量、作戰順序、師父的話是 AI 草稿。
+
+function rvList(a){ return a.length?'<ul>'+a.map(t=>`<li>${t}</li>`).join('')+'</ul>':'<span class="blank">（空白）</span>'; }
+function rvStat(v){ return v>=.99?'ok':v>0.4?'half':'no'; }
+function chartRows(R){
+  const A=R.A, B=S.bt, rows=[];
+  const found=Object.keys(CLUES).filter(k=>S.clues.has(k)), miss=Object.keys(CLUES).filter(k=>!S.clues.has(k));
+  rows.push({n:'四診',st:found.length>=9?'ok':found.length>=5?'half':'no',
+    mine:['望','聞','問','切'].map(c=>{ const r=S.rec.filter(x=>x.cat===c); return `<p><b>${c}</b>　${r.map(x=>x.text).join('；')||'<span class="blank">沒有紀錄</span>'}</p>`; }).join(''),
+    demo:Object.entries(DEMO.sz).map(([c,t])=>`<p><b>${c}</b>　${t}</p>`).join(''),
+    say:miss.length?`線索找到 ${found.length}／10。漏了：${miss.map(k=>CLUES[k].t).join('；')}。察目只給線索，不給答案；答案在他過的日子裡，要問出來。`:'十條線索都找齊了。天、地兩層是誘因，人這一層才是讓氣血卡住的地方。'});
+  const seen=[...S.reports];
+  rows.push({n:'報告',st:seen.length===4?'ok':seen.length>=2?'half':'no',
+    mine:rvList(seen.map(k=>REP_NOTE[k])), demo:DEMO.rep,
+    say:seen.length===4?'四份都看了。眼底看結構，視野看功能，兩者上下顛倒對得起來，這才算確認。':`只看了 ${seen.length} 份。眼底與 OCT 是結構，視野是功能，要兩邊對得起來才能下青光眼。`});
+  const bv=BJK.map(c=>R.bj.concl[c]), bavg=bv.reduce((a,b)=>a+b,0)/bv.length, bbad=BJK.find(c=>R.bj.concl[c]<.99);
+  rows.push({n:'病機四要素',st:rvStat(bavg),
+    mine:BJK.map(c=>`<p><b>${BJ[c].n}</b>　${bjVal(c).join('、')||'<span class="blank">未填</span>'}</p>`).join(''),
+    demo:BJK.map(c=>`<p><b>${BJ[c].n}</b>　${BJ[c].r.join('、')}</p>`).join(''),
+    say:bbad?BJTALK[bbad]:'四要素都對。病因在人、病性氣滯兼瘀、病位在肝與頸部這一關、病勢隨情緒勞累起伏：主軸就立住了。'});
+  const dv=Object.values(R.dxOk), davg=dv.reduce((a,b)=>a+b,0)/dv.length;
+  rows.push({n:'診斷',st:rvStat(davg),
+    mine:Object.keys(DXO).map(k=>`<p><b>${DXO[k].n}</b>　${S.dx[k]||'—'}${R.dxOk[k]===1?'':' ✗'}</p>`).join(''),
+    demo:Object.keys(DXO).map(k=>`<p><b>${DXO[k].n}</b>　${DXO[k].r}</p>`).join(''),
+    say:davg>=.99?'診斷都對。舌暗是兼瘀，主證還是肝鬱氣滯，所以治法裡帶著活血。':'舌暗、舌下青筋粗是氣滯久了兼瘀；主證仍是肝鬱氣滯，選 K11-2-1，治法裡的「活血」就是照顧這個瘀。'});
+  const tips=Object.keys(NEED).filter(k=>(A.cov[k]||0)<.6).map(k=>TIPS[k]), flags=A.flags.map(k=>AVOID[k].why);
+  rows.push({n:'處方',st:flags.length?'no':A.score>=.7?'ok':A.score>=.4?'half':'no',
+    mine:`<p>${S.rx.items.map(i=>DRUGS.find(d=>d.k===i.k).n+' '+i.dose+'g').join('、')||'（沒開藥）'}</p><p>針：${[...S.rx.acu].map(k=>ACU.find(a=>a.k===k).n).join('、')||'（無）'}</p><p class="tip">病機吻合度 ${Math.round(A.score*100)}%</p>`,
+    demo:`<p>${DEMO.rx.join('、')}（7 天）</p><p>針：${DEMO.acu.join('、')}</p><p class="tip">${DEMO.rxNote}</p>`,
+    say:flags[0]||tips[0]||'方向都照顧到了。主方抓住疏肝，針把頸部、胸口兩關打開。'});
+  const order=B.played.map(id=>B.units.find(u=>u.id===id).n);
+  rows.push({n:'治療作戰',st:R.out==='best'?'ok':R.out==='mid'?'half':'no',
+    mine:`<p>${order.join(' → ')||'（沒有出兵）'}</p>`, demo:`<p>${DEMO.order.join(' → ')}</p>`,
+    say:B.bad.has('up')?'關卡還堵著就升提，氣血往上衝卻卡在半路，眼更脹。':B.bad.has('greasy')?'路還沒開就補，滋膩的藥堵在胸口。先通再補。':B.early.length?`「${B.early.join('、')}」出得太早：全身的鬱滯還沒鬆，局部疏通只發揮一半。先病性、再病位。`:R.out==='best'?'先鬆全身，再一關一關打開。用藥就是用兵，順序對了，初診就有感。':'方向沒錯，但還有關卡沒開。先鬆全身的鬱滯，再開最卡的那一關。'});
+  const O=S.rx.orders;
+  rows.push({n:'醫囑衛教',st:(R.stop||R.er||R.mustMiss.length)?'no':R.good>=2?'ok':'half',
+    mine:rvList(ORDERS.filter(o=>O.has(o.k)).map(o=>o.t)), demo:rvList(DEMO.orders.map(k=>ORDERS.find(o=>o.k===k).t)),
+    say:R.stop?'停掉降眼壓藥，視神經可能在沒感覺的情況下繼續壞。中醫是和眼科一起照顧，不是取代。':R.er?'沒有劇痛、嘔吐、視力驟降，隅角也確認開放，不需要送急診。':R.mustMiss.length?'沒交代：'+R.mustMiss.map(o=>o.t).join('；')+'。安全的話一定要說。':'衛教的話，要說到他做得到的地方：睡覺時間、起身鬆頸肩、座位避開冷氣。'});
+  return rows;
+}
+function chartWrap(R,grade,hdr,pts,detail,day){
+  const rows=chartRows(R), ic={ok:'✓',half:'△',no:'✗'};
+  const chart=`<div class="review rv">
+    <div class="grade">${grade}</div><h2>${hdr}</h2>
+    <p class="tip">左邊是你今天寫的病歷，右邊是師父的示範病歷。不一樣的地方，師父逐項講。</p>
+    <table class="cmp"><tr><th></th><th>你的病歷</th><th>師父的示範病歷</th></tr>
+    ${rows.map(r=>`<tr class="${r.st}"><th><span class="ic">${ic[r.st]}</span>${r.n}</th><td>${r.mine}</td><td class="demo">${r.demo}</td></tr>
+      <tr class="say ${r.st}"><td colspan="3"><b>師父</b>${r.say}</td></tr>`).join('')}</table>
+    <p class="tip">示範病歷的處方劑量、作戰順序與師父的話是 AI 草稿，待佑彥審。總分 ${pts}。</p></div>`;
+  return `<div class="rvtabs">${day?'<button data-rv="day" class="on">門診一日</button>':''}<button data-rv="chart" class="${day?'':'on'}">${day?'初診．':''}並排病歷</button><button data-rv="detail">${day?'初診．':''}逐項細節</button></div>
+    ${day?`<div id="rvDay">${day}</div>`:''}<div id="rvChart" ${day?'hidden':''}>${chart}</div><div id="rvDetail" hidden>${detail}</div>`;
+}
+function bindRV(){ const pane={day:'#rvDay',chart:'#rvChart',detail:'#rvDetail'};
+  $$('#reviewBody [data-rv]').forEach(b=>b.onclick=()=>{ $$('#reviewBody [data-rv]').forEach(x=>{ x.classList.toggle('on',x===b); const el=$(pane[x.dataset.rv]); if(el) el.hidden=x!==b; }); $('#reviewBody').scrollTop=0; }); }
+function openReview(){
+  const day=S.day2&&S.day2.wen.r2?dayReviewHTML():'';
+  const keep=S.day2?{rx:S.rx,bt:S.bt}:null; if(keep){ S.rx=S.v1.rx; S.bt=S.v1.bt; }
+  const R=S.result, A=R.A;
+  const found=Object.keys(CLUES).filter(k=>S.clues.has(k)), miss=Object.keys(CLUES).filter(k=>!S.clues.has(k));
+  const dxPts=Object.values(R.dxOk).reduce((a,b)=>a+b,0);
+  let pts=found.length*2 + S.reports.size*2 + R.bj.pts + dxPts*5 + A.score*25 + R.good*2 - R.mustMiss.length*6 - (R.up||R.greasy||R.cold?10:0) - (R.stop?40:0) - (R.er?10:0);
+  pts+=(R.out==='best'?8:R.out==='mid'?3:0); pts=Math.max(0,Math.round(pts)); const grade=R.stop?'丁':pts>=85?'甲':pts>=65?'乙':pts>=45?'丙':'丁';
+  const hdr={best:'一週後回診：有感了',mid:'一週後回診：動了一點，但不夠',low:'一週後回診：沒有變化',up:'一週後回診：更脹了',greasy:'一週後回診：胸悶胃脹',cold:'一週後回診：傷了胃',stop:'安全未過關：停了眼藥水',er:'一週後回診：白跑一趟急診'}[R.out];
+  const dxRow=k=>{ const d=DXO[k], v=R.dxOk[k]; return `<li class="${v===1?'ok-t':v?'':'no-t'}">${d.n}：你選「${S.dx[k]}」${v===1?' ✓':v?'（接近）':'，應為「'+d.r+'」'}</li>`; };
+  const tips=Object.keys(NEED).filter(k=>(A.cov[k]||0)<.6).map(k=>TIPS[k]);
+  const flagTxt=A.flags.map(k=>AVOID[k].why);
+  const detail=`<div class="review">
+   <div class="grade">${grade}</div><h2>${hdr}</h2>
+   <div class="sec"><h3>一、四診：找到 ${found.length}／10 條線索</h3>
+     <ul>${found.map(k=>`<li class="ok-t">${CLUES[k].t}${CLUES[k].L?'（'+LNAME[CLUES[k].L]+'）':''}</li>`).join('')}</ul>
+     ${miss.length?`<p>漏掉的：</p><ul>${miss.map(k=>`<li class="no-t">${CLUES[k].t}${CLUES[k].L?'（'+LNAME[CLUES[k].L]+'）':''}</li>`).join('')}</ul>`:''}
+     <p>師父：天、地兩層都只是誘因（傍晚、年底加重，冷氣對著吹）；真正讓氣血卡住的是人這一層：緊繃的心、低頭盯螢幕到半夜、頸肩硬得像板子。</p></div>
+   <div class="sec"><h3>二、報告：看了 ${S.reports.size}／4 份</h3>
+     <p>${CASES.glaucoma.note}</p><p class="tip">（AI 草稿，待審）</p></div>
+   ${bjReview(R.bj)}
+   <div class="sec"><h3>三、辨證</h3><ul>${Object.keys(DXO).map(dxRow).join('')}</ul>
+     <p>師父：舌暗、舌下青筋粗，是氣滯久了兼瘀；主證仍是肝鬱氣滯，所以選 K11-2-1，治法裡的「活血」就是為了這個瘀。</p></div>
+   <div class="sec"><h3>四、處方：病機吻合度 ${Math.round(A.score*100)}%</h3>
+     <p>你開的：${S.rx.items.map(i=>DRUGS.find(d=>d.k===i.k).n+' '+i.dose+'g').join('、')||'（沒開藥）'}${S.rx.acu.size?'；針：'+[...S.rx.acu].map(k=>ACU.find(a=>a.k===k).n).join('、'):''}</p>
+     ${analysisHTML(A)}
+     ${flagTxt.length?'<ul>'+flagTxt.map(t=>`<li class="no-t">${t}</li>`).join('')+'</ul>':''}
+     ${tips.length?'<ul>'+tips.map(t=>`<li>${t}</li>`).join('')+'</ul>':'<p class="ok-t">該照顧的方向都照顧到了。</p>'}
+     <p class="tip">參考（病例庫已審）：逍遙散或丹梔逍遙散加減；眼脹加車前子、澤瀉、茯苓；兼眼底血瘀加丹參、赤芍。針灸：太衝、行間、期門、風池、合谷、光明。</p></div>
+   ${btReview(R)}
+   <div class="sec"><h3>五、安全與衛教</h3><ul>
+     ${R.stop?'<li class="no-t">停掉降眼壓藥，可能讓視神經在沒有感覺的情況下繼續受損。中醫是和眼科一起照顧，不是取代。</li>':''}
+     ${R.er?'<li class="no-t">眼科已用隅角鏡確認開放隅角，症狀也只是傍晚脹、睡一覺就好，沒有劇痛、嘔吐或視力驟降，不需要送急診。</li>':''}
+     ${R.mustMiss.map(o=>`<li class="no-t">沒交代：${o.t}</li>`).join('')}
+     ${ORDERS.filter(o=>o.good&&S.rx.orders.has(o.k)).map(o=>`<li class="ok-t">${o.t}</li>`).join('')}
+     ${S.asked.includes('halo')?'<li class="ok-t">有問急症警訊（光暈、劇痛、嘔吐）。</li>':'<li class="no-t">沒問急症警訊：看燈有沒有光暈、會不會劇痛想吐。</li>'}
+   </ul><p>師父：衛教的話，要說到他做得到的地方。</p></div>
+   <p class="tip">分數規則與藥力分析都是試玩用的 AI 草稿。總分 ${pts}。</p>
+  </div>`;
+  $('#reviewBody').innerHTML=chartWrap(R,grade,hdr,pts,detail,day); bindRV();
+  if(keep){ S.rx=keep.rx; S.bt=keep.bt; }
+  $('#ovlReview').classList.add('show'); $('#reviewBody').scrollTop=0;
+}
+$('#again').onclick=()=>{ $('#btnReset').click(); };
+
+
+/* ===== 版面：量頂列高度；手機直向時把進度列、對話框、問診選單移到舞台外 ===== */
+$$('#stage > .ovl').forEach(o=>document.body.append(o));   // 全螢幕面板移出舞台，不受舞台縮放影響
+function fitLayout(){
+  const narrow=innerWidth<700&&innerHeight>innerWidth, short=!narrow&&innerHeight<520&&innerWidth>innerHeight, st=$('#stage');
+  document.body.classList.toggle('narrow',narrow); document.body.classList.toggle('short',short);
+  const hud=$('#hud'), dlg=$('#dlg'), qm=$('#qmenu'), R=document.documentElement.style;
+  if(narrow){ if(hud.parentNode===st){ st.before(hud); st.after(dlg); dlg.after(qm); } else if(dlg.parentNode===st){ st.after(dlg); dlg.after(qm); } }
+  else if(short){ if(hud.parentNode!==st) $('#fade').before(hud); if(dlg.parentNode===st||dlg.previousElementSibling!==st){ st.after(dlg); dlg.after(qm); } }
+  else if(hud.parentNode!==st||dlg.parentNode!==st){ $('#fade').before(hud,qm,dlg); }
+  R.setProperty('--hh',$('header').offsetHeight+'px');
+  if(short){ R.setProperty('--sw',Math.min(innerWidth*.74,(innerHeight-$('header').offsetHeight-10)*16/9)+'px'); }
+}
+addEventListener('resize',fitLayout); addEventListener('orientationchange',()=>setTimeout(fitLayout,200)); fitLayout();
+/* =================== 初始化 =================== */
+hud();
+if(location.hash==='#free'){ S.phase='walk'; $('#pat').className='fig seated'; lightUp(); freeMode(); }
