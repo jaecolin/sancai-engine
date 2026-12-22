@@ -750,10 +750,10 @@ function drawVF(cv,o){
   x.font='14px "Microsoft JhengHei",Consolas,monospace'; x.fillStyle='#222';
   const L=[['固視監測：盲點','刺激：III，白色',`病人：${PT.name}（虛構）`],
            ['固視目標：中央','背景：31.5 ASB',`出生：${PT.born}`],
-           [`固視丟失：${o.fl||'1/16'}`,'策略：快速閾值','日期：2026/12/06'],
+           [`固視丟失：${o.fl||'1/16'}`,'策略：快速閾值',`日期：${o.day||'2026/12/06'}`],
            [`偽陽性錯誤：${o.fp||'2%'}`,'瞳孔直徑：3.6 mm','時間：10:18'],
            [`偽陰性錯誤：${o.fn||'3%'}`,`視力：${o.va||'1.0'}`,`年齡：${PT.age}`],
-           ['測試時間：05:06',`中心凹：${r.fovea} dB`,'']];
+           [`測試時間：${o.time||'05:06'}`,`中心凹：${r.fovea} dB`,'']];
   L.forEach((row,i)=>row.forEach((t,j)=>x.fillText(t,30+j*320,74+i*22)));
   x.strokeStyle='#999'; x.beginPath(); x.moveTo(30,212); x.lineTo(W-30,212); x.stroke();
   const cell=27;
@@ -811,6 +811,10 @@ const glcDep=(xn,y,ecc)=>{ // 右眼：上方弓形暗點＋鼻側階梯
   let d=0; if(y>0&&ecc>=8&&ecc<=27) d=7+17*clamp((xn+6)/27,0,1);
   if(y===3&&xn>=21) d=Math.max(d,24); if(y===9&&xn>=15) d=Math.max(d,20);
   if(y>0&&ecc<6) d=2; return d; };
+// 偽陰性高的苜蓿葉：最先測的四個點（各象限 9 度）和旁邊還有反應，十字方向與最外圈越後面測越沒反應
+const cloverDep=(xn,y,ecc,R)=>{ const a=Math.abs(xn),b=Math.abs(y),lo=Math.min(a,b),hi=Math.max(a,b);
+  const d=lo===3?(hi===3?15:hi===9?17:hi===15?22:28):hi===9?0:hi===15?(lo===9?4:11):17;
+  return Math.max(0,d+(R()-.5)*(d?7:2)); };
 const CASES={
   normal:{name:'正常',
     fu:{cd:.3},fuOS:{cd:.3},oct:{},octOS:{},
@@ -818,6 +822,12 @@ const CASES={
     rn:{od:{cd:.32,rim:'1.45',cup:'0.06'},os:{cd:.3,rim:'1.48',cup:'0.05'}},
     his:{va:'1.0 / 1.0',iop:'15 / 16',note:'無異常'},
     note:'先看熟正常：視神經盤橘粉色、邊緣清楚，杯盤比約 0.3；黃斑中央有一點反光；動脈較細較亮、靜脈較粗較暗，比例約 2:3。OCT 中央有平滑凹陷，各層清楚；視野整片淺色、各指數在正常範圍。'},
+  vfFN:{name:'視野不可靠（偽陰性高）',
+    fu:{cd:.32},fuOS:{cd:.3},oct:{},octOS:{},
+    vf:{vfDep:cloverDep,fn:'38%',fp:'1%',fl:'5/18 XX',time:'08:47',fovea:31,va:'1.0'},vfOS:{vfDep:cloverDep,fn:'42%',fp:'2%',fl:'6/19 XX',time:'09:12',fovea:30,va:'1.0'},
+    rn:{od:{cd:.33,rim:'1.42',cup:'0.07'},os:{cd:.31,rim:'1.45',cup:'0.06'}},
+    his:{va:'1.0 / 1.0',iop:'15 / 14',note:'示範用'},
+    note:'偽陰性高的視野範本，灰階圖像苜蓿葉。'},
   glaucoma:{name:'青光眼',
     fu:{cd:.7,cdv:.82,notch:true,ppa:true,rnflDef:true,dh:true},fuOS:{cd:.55,cdv:.6,ppa:true},
     oct:{gcl:.62,rnfl:.6},octOS:{gcl:.86,rnfl:.88},
