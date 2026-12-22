@@ -812,6 +812,8 @@ const glcDep=(xn,y,ecc)=>{ // 右眼：上方弓形暗點＋鼻側階梯
   if(y===3&&xn>=21) d=Math.max(d,24); if(y===9&&xn>=15) d=Math.max(d,20);
   if(y>0&&ecc<6) d=2; return d; };
 // 偽陰性高的苜蓿葉：最先測的四個點（各象限 9 度）和旁邊還有反應，十字方向與最外圈越後面測越沒反應
+// ntg 範本用的視野深度
+const ntgDep=(xn,y)=>y===3&&xn>=3&&xn<=15?19:y===9&&xn>=-3&&xn<=15?15:y===15&&xn>=3&&xn<=15?6:y===3&&xn===-3?4:0;
 const cloverDep=(xn,y,ecc,R)=>{ const a=Math.abs(xn),b=Math.abs(y),lo=Math.min(a,b),hi=Math.max(a,b);
   const d=lo===3?(hi===3?15:hi===9?17:hi===15?22:28):hi===9?0:hi===15?(lo===9?4:11):17;
   return Math.max(0,d+(R()-.5)*(d?7:2)); };
@@ -836,6 +838,20 @@ const CASES={
         os:{cd:.55,cdv:.6,rim:'1.12',cup:'0.24',cdC:'yellow',cdvC:'yellow',loss:[[270,22,.2]]}},
     his:{va:'0.9 / 1.0',iop:'24 / 19',note:'右眼隅角開放性青光眼待確認；左眼疑似'},
     note:'右眼：杯盤比變大（垂直約 0.8），下方盤緣變窄有切跡，旁邊一條視盤出血；顳下方神經纖維層楔形變暗。RNFL 報告下方紅色、平均厚度變薄；黃斑 OCT 的神經節細胞層變薄。視野是上方弓形缺損加鼻側階梯。結構（下方）和功能（上方）上下顛倒、互相吻合，這是確認青光眼的關鍵。'},
+  ntg:{name:'報告範本 ntg',
+    fu:{cd:.62,cdv:.75,notch:true,rnflDef:true,dh:true},fuOS:{cd:.52,cdv:.6},
+    oct:{gcl:.78,rnfl:.75},octOS:{gcl:.95,rnfl:.95},
+    vf:{vfDep:ntgDep,fovea:33,va:'0.9'},vfOS:{vfDep:(xn,y)=>(y===9&&xn>=9&&xn<=15?3:0),va:'1.0'},
+    rn:{od:{cd:.62,cdv:.75,notch:true,rim:'0.86',cup:'0.40',rimC:'red',cdC:'yellow',cdvC:'red',sym:'76%',symC:'yellow',loss:[[272,24,.5]]},
+        os:{cd:.52,cdv:.6,rim:'1.14',cup:'0.22',cdvC:'yellow',loss:[[270,20,.12]]}},
+    his:{va:'0.9 / 1.0',iop:'15 / 14',note:'示範用'},
+    note:'報告範本。'},
+  apac:{name:'報告範本 apac',
+    fu:{cd:.45},fuOS:{cd:.35},oct:{gcl:.9,rnfl:.88},octOS:{},
+    vf:{vfDep:(xn,y,ecc,R)=>2+R()*2.5,fovea:31,va:'0.6'},vfOS:{va:'0.8'},
+    rn:{od:{cd:.45,rim:'1.22',cup:'0.14',sym:'82%',loss:[[270,30,.24],[90,28,.2]]},os:{cd:.35,rim:'1.42',cup:'0.07'}},
+    his:{va:'0.6 / 0.8',iop:'16 / 15',note:'示範用'},
+    note:'報告範本。'},
   dr:{name:'糖尿病視網膜病變',
     fu:{cd:.3,dr:2,reflex:false},fuOS:{cd:.3,dr:1},
     oct:{edema:1,cyst:16,hrf:22,srf:10},octOS:{edema:.3,cyst:4,hrf:8},

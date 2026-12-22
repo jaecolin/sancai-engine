@@ -393,6 +393,7 @@ function renderTongue(){
 
 
 const WHEELS=[['rou','肉輪'],['xue','血輪'],['qi','氣輪'],['feng','風輪'],['shui','水輪']];
+const pupilR=()=>((CASE.eye.pr||{})[S.eye.side])||[16,9,'.28s']; // 瞳孔半徑、照光後、速度
 function eyeSVG(){
   const ves=['M40,118 Q80,112 120,120','M44,140 Q86,136 128,128','M360,120 Q320,112 282,118','M356,138 Q318,140 276,130','M70,100 q20,8 40,6','M330,104 q-22,6 -40,4'];
   const iris=[...Array(36)].map((_,i)=>{const a=i/36*Math.PI*2; return `<line x1="${200+Math.cos(a)*21}" y1="${125+Math.sin(a)*21}" x2="${200+Math.cos(a)*52}" y2="${125+Math.sin(a)*52}"/>`;}).join('');
@@ -406,7 +407,7 @@ function eyeSVG(){
      <g fill="none" stroke="#c0392b" stroke-width="1.1" opacity=".5" pointer-events="none">${ves.map(d=>`<path d="${d}"/>`).join('')}</g>
      <circle class="zone" data-ez="iris" cx="200" cy="125" r="56" fill="url(#ig)"/>
      <g stroke="#7b5a3a" stroke-width="1" opacity=".55" pointer-events="none">${iris}</g>
-     <circle class="zone" data-ez="pupil" id="pupilC" cx="200" cy="125" r="16" fill="#0d0b0a" style="transition:r .28s"/>
+     <circle class="zone" data-ez="pupil" id="pupilC" cx="200" cy="125" r="${pupilR()[0]}" fill="#0d0b0a" style="transition:r ${pupilR()[2]}"/>
      <ellipse id="glareE" cx="184" cy="108" rx="9" ry="6" fill="#fff" opacity=".85" pointer-events="none"/>
      <path d="M40,125 Q200,8 360,125 L360,125 Q200,36 40,125Z" fill="#000" opacity=".12" pointer-events="none"/>
      <ellipse id="shadowN" cx="${S.eye.side==='OD'?168:232}" cy="125" rx="30" ry="50" fill="#000" opacity="0" pointer-events="none"/>
@@ -438,7 +439,7 @@ function renderEye(){
   $$('#lightBody [data-ez]').forEach(z=>z.addEventListener('click',()=>{
     const k=z.dataset.ez, d=EZ[k], o=$('#ez'); E.zones.add(k);
     let t=`<b>${d.n}</b>（${d.w}）：${d.t}`;
-    if(k==='pupil'){ E.light=true; v.classList.add('lit'); const p=$('#pupilC'); p.style.r='9px'; setTimeout(()=>{p.style.r='16px'; v.classList.remove('lit');},1600);
+    if(k==='pupil'){ E.light=true; v.classList.add('lit'); const p=$('#pupilC'); const pr=pupilR(); p.style.r=pr[1]+'px'; setTimeout(()=>{p.style.r=pr[0]+'px'; v.classList.remove('lit');},1600);
       t=`<b>瞳孔（瞳神）</b>（水輪・屬腎）：${CASE.eye.pupil}`;
       addRec('望',CASE.eye.pupilRec); }
     if(d.draft) t+='<span class="draft aid">（AI草稿）</span>';
@@ -685,7 +686,7 @@ DRUGS.push(
   D_('honghua','紅花',1,'活血','辛，溫',.8,['心','肝'],{活血:2}),
   D_('niuxi','牛膝',1.2,'活血','苦甘酸，平',0,['肝','腎'],{活血:1.5,平肝:.5}),
   D_('dilong','地龍',1,'活血','鹹，寒',-1,['肝','脾','膀胱'],{活血:1.5,平肝:1,利水:.5}),
-  D_('puhuang','蒲黃',1,'活血','甘，平',0,['肝','心包'],{活血:1.5}),
+  D_('puhuang','蒲黃',1,'活血','甘，平',0,['肝','心包'],{止血:1,活血:.8}),
   D_('zelan','澤蘭',1,'活血','苦辛，微溫',.4,['肝','脾'],{活血:1.5,利水:1}),
   D_('zhuling','豬苓',1.2,'利水','甘淡，平',0,['腎','膀胱'],{利水:2}),
   D_('yiyiren','薏苡仁',2,'利水','甘淡，涼',-.4,['脾','胃','肺'],{利水:1.5,健脾:1}),
@@ -1347,7 +1348,7 @@ function openReview(){
      ${miss.length?`<p>漏掉的：</p><ul>${miss.map(k=>`<li class="no-t">${CLUES[k].t}${CLUES[k].L?'（'+LNAME[CLUES[k].L]+'）':''}</li>`).join('')}</ul>`:''}
      <p>師父：${CASE.rv.clueTalk}</p></div>
    <div class="sec"><h3>二、報告：看了 ${S.reports.size}／${CASE.repTabs.length} 份</h3>
-     <p>${CASES[CASE.rep].note}</p><p class="tip aid">（AI 草稿，待審）</p></div>
+     <p>${CASE.repNote||CASES[CASE.rep].note}</p><p class="tip aid">（AI 草稿，待審）</p></div>
    ${bjReview(R.bj)}
    <div class="sec"><h3>三、辨證</h3><ul>${Object.keys(DXO).map(dxRow).join('')}</ul>
      <p>師父：${CASE.rv.dxTalk}</p></div>
@@ -1697,7 +1698,8 @@ function urgLeave(){
   const p=$('#pat'); p.className='fig leave'; $('#acts').hidden=true; $('#more').hidden=true; const U=S.urg;
   setTimeout(()=>{ if(S.urg!==U) return; $('#fade').textContent=urgOk()?UL().fadeOk:UL().fadeNo; $('#fade').classList.add('show');
     setTimeout(()=>{ if(S.urg!==U) return; p.className='fig'; $('#fade').classList.remove('show'); S.phase='done';
-      talk([{who:'sys',t:urgLetter()},{who:'sys',t:'師父在病歷室等你。'}],()=>{ $('#line').innerHTML=UL().img;
+      talk([{who:'sys',t:urgLetter()},{who:'sys',t:'師父在病歷室等你。'}],()=>{ if(CASE.noFig){ $('#line').innerHTML='這位病人看完了。'; $('#acts').innerHTML='<button class="go" id="uRev">到病歷室聽師父講評</button>'; $('#acts').hidden=false; $('#uRev').onclick=urgReview; return; }
+        $('#line').innerHTML=UL().img;
         $('#imgMini').classList.remove('off'); $('#imgMini span').textContent='影像 '+CASE.repTabs.length+' 份'; REPORT_READY.then(()=>drawFundus($('#miniFundus'),{...CASES[CASE.rep].fu,eye:'OD',seed:21}));
         $('#acts').innerHTML='<button id="uImg">'+UL().imgBtn+'</button><button class="go" id="uRev">到病歷室聽師父講評</button>'; $('#acts').hidden=false;
         $('#uImg').onclick=openImg; $('#uRev').onclick=urgReview; }); },1800); },2000);
@@ -1726,7 +1728,7 @@ function urgReview(){
   if(T.rx) h+=sec('眼科處理後的中醫接手（講解用，當天不開）',`<p><b>中藥</b>　${T.rx.join('、')}</p><p><b>針灸</b>　${T.acu.join('、')}</p><ul>${T.why.map(t=>li('',t)).join('')}</ul>${tb(['不適合的藥','會怎樣'],T.avoid)}`);
   h+=sec('師父的話',`<ul>${URG.master.map(t=>li('',t)).join('')}</ul>`);
   $('#reviewBody').innerHTML=`<div class="review">${gradeDiv(!o.ok&&!o.slow?'丁':!urgOk()?(pts>=45?'丙':'丁'):pts>=85?'甲':pts>=65?'乙':'丙')}<h2>${urgOk()?URG.hdr.ok:URG.hdr.no}</h2>${h}<p class="tip">${CASE.tutor?'':`總分 ${pts}，`}看診 ${Math.round(U.t)} 分鐘。${CASE.tutor?'':'分數與'}時間規則是遊戲用的設定。</p></div>`;
-  REPORT_READY.then(()=>{ const c=CASES[CASE.rep], box=$('#urgFig'); if(!box) return; const mk=t=>{ const f=document.createElement('figure'), v=document.createElement('canvas'); f.style.margin='0'; v.style.cssText='width:100%;border-radius:6px;background:#fff'; f.append(v); f.insertAdjacentHTML('beforeend',`<figcaption class="tip">${t}</figcaption>`); box.append(f); return v; };
+  REPORT_READY.then(()=>{ const c=CASES[CASE.rep], box=$('#urgFig'); if(!box||CASE.noFig) return; const mk=t=>{ const f=document.createElement('figure'), v=document.createElement('canvas'); f.style.margin='0'; v.style.cssText='width:100%;border-radius:6px;background:#fff'; f.append(v); f.insertAdjacentHTML('beforeend',`<figcaption class="tip">${t}</figcaption>`); box.append(f); return v; };
     if(URG.figs){ const bf=document.createElement('canvas'); URG.figs.forEach(g=>{ if(g.ok&&!urgOk()) return; const k=CASES[g.rep||CASE.rep], v=mk(g.t), os=g.eye==='OS', q=(n,sd)=>({...((os&&k[n+'OS'])||k[n]),...(g.o||{}),eye:g.eye,seed:sd});
       if(g.p==='fundus') drawFundus(v,q('fu',os?34:21)); if(g.p==='vf') drawVF(v,q('vf',os?4:3)); if(g.p==='rnfl') drawRNFL(v,k.rn.od,k.rn.os);
       if(g.p==='oct'){ drawFundus(bf,q('fu',os?34:21)); drawOCT(v,q('oct',os?9:7),bf); } }); return; }
