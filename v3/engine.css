@@ -325,6 +325,7 @@ body.narrow .ovl,body.short .ovl{top:var(--tut,0px)}
 #tut.stop{background:#7a2a22;border-color:#ffd9a0}
 .tutglow{animation:tutg 1.1s ease-in-out infinite!important;position:relative;z-index:2}
 .prop.tutglow,.mon.tutglow{position:absolute;z-index:auto}
+.qmenu.tutglow{position:absolute} body.narrow .qmenu.tutglow,body.short .qmenu.tutglow{position:fixed;z-index:4}
 .dlg.tutglow{position:absolute} body.narrow .dlg.tutglow{position:relative} body.short .dlg.tutglow{position:fixed}
 @keyframes tutg{0%,100%{box-shadow:0 0 0 2px rgba(224,178,82,.55)}50%{box-shadow:0 0 0 5px #e0a52a,0 0 18px 6px rgba(224,165,42,.75)}}
 body.narrow #tut .in{flex-wrap:wrap;padding:6px 8px;gap:6px}

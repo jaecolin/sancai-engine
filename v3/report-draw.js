@@ -100,6 +100,8 @@ function fundusOnBase(cv,o,b){
     lesionComposite(id.data,S,b.mask,2,true,o);
     x.putImageData(id,0,0);
   }
+  if(o.pallor) fundusPallor(x,o,b.mask);
+  if(o.vh) fundusVitreous(x,o,b.mask);
   // 統一顆粒，讓疊上去的病變和照片質感一致
   const id=x.getImageData(0,0,W,H),d=id.data;
   for(let i=0;i<d.length;i+=4){ if(d[i]+d[i+1]+d[i+2]<20) continue; const n=(R()-.5)*7; d[i]+=n; d[i+1]+=n*.8; d[i+2]+=n*.6; }
@@ -217,6 +219,34 @@ function drawFundus(cv,o){
   fundusText(x,o);
 }
 
+function fundusPallor(x,o,mask){ // 後極部視網膜缺血變白，中心凹仍透紅
+  const {W,H,M,D,DR}=FG; const L=document.createElement('canvas'); L.width=W; L.height=H; const g=L.getContext('2d');
+  if(o.eye==='OS'){g.translate(W,0); g.scale(-1,1);}
+  g.filter='blur(60px)'; g.fillStyle='rgba(226,206,172,.72)'; g.beginPath(); g.ellipse(M.x+45,M.y,265,225,0,0,7); g.fill();
+  g.filter='blur(30px)'; g.fillStyle='rgba(238,224,196,.55)'; g.beginPath(); g.ellipse(M.x,M.y,105,90,0,0,7); g.fill();
+  g.globalCompositeOperation='destination-out'; g.filter='blur(5px)'; g.fillStyle='#000'; g.beginPath(); g.ellipse(M.x,M.y,21,18,0,0,7); g.fill();
+  g.filter='blur(9px)'; g.fillStyle='rgba(0,0,0,.75)'; g.beginPath(); g.arc(D.x,D.y,DR,0,7); g.fill();
+  g.globalCompositeOperation='destination-in'; g.filter='none'; g.drawImage(mask,0,0);
+  const src=document.createElement('canvas'); src.width=W; src.height=H; src.getContext('2d').drawImage(x.canvas,0,0);
+  x.save(); x.setTransform(1,0,0,1,0,0); x.drawImage(L,0,0);
+  x.globalCompositeOperation='multiply'; x.globalAlpha=.6; x.drawImage(src,0,0); x.globalAlpha=1; // 血管壓回來
+  x.globalCompositeOperation='screen'; x.globalAlpha=.42; x.drawImage(src,0,0); x.globalAlpha=1; x.globalCompositeOperation='source-over';
+  x.filter='blur(7px)'; x.fillStyle='rgba(150,30,14,.75)'; const mx=o.eye==='OS'?W-M.x:M.x; x.beginPath(); x.ellipse(mx,M.y,17,15,0,0,7); x.fill(); x.restore();
+}
+function fundusVitreous(x,o,mask){ // 玻璃體混濁：整體模糊變暗，紅褐色團塊與絲狀影，下方較濃
+  const {W,H}=FG, V=rng(919), N=fbm(717), N2=fbm(231);
+  const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); g.filter='blur(6px)'; g.drawImage(x.canvas,0,0);
+  const id=g.getImageData(0,0,W,H), d=id.data;
+  for(let py=0;py<H;py++) for(let px=0;px<W;px++){ const q=py*W+px,p=q*4;
+    const low=clamp((py-H*.3)/(H*.6),0,1), a=clamp(.5+.36*low+(N[q]-.5)*1.05,.3,.96), t=.55+.8*N2[q];
+    d[p]=d[p]*(1-a)+74*t*a; d[p+1]=d[p+1]*(1-a)+19*t*a; d[p+2]=d[p+2]*(1-a)+9*t*a; }
+  g.filter='none'; g.putImageData(id,0,0);
+  for(let i=0;i<4;i++){ let px=W*(.3+V()*.4),py=H*(.36+V()*.2),a=.9+V()*1.3; // 由細粒聚成的絲狀血絮，粗細不一、慢慢彎
+    for(let k=0;k<46;k++){ a+=(V()-.5)*.55; px+=Math.cos(a)*7; py+=Math.sin(a)*6; g.filter=`blur(${7+V()*7}px)`; g.fillStyle=`rgba(30,4,2,${.1+V()*.16})`; g.beginPath(); g.ellipse(px+(V()-.5)*16,py+(V()-.5)*16,8+V()*20,6+V()*13,V()*3,0,7); g.fill(); } }
+  g.filter='blur(30px)'; g.fillStyle='rgba(38,5,2,.55)'; g.beginPath(); g.ellipse(W*.5,H*.86,W*.36,H*.16,0,0,7); g.fill();
+  g.filter='none'; g.globalCompositeOperation='destination-in'; if(o.eye==='OS'){g.translate(W,0); g.scale(-1,1);} g.drawImage(mask,0,0);
+  x.save(); x.setTransform(1,0,0,1,0,0); x.fillStyle='#000'; x.fillRect(0,0,W,H); x.drawImage(c,0,0); x.restore();
+}
 function fundusText(x,o){
   if(o.noText) return; const {W,H}=FG;
   x.fillStyle='#e8e8e8'; x.font='bold 30px Arial'; x.fillText(o.eye,28,54);
@@ -387,6 +417,33 @@ function fundusLesions(x,R,o,xs,xe){
     x.filter='blur(7px)';
     xs.filter='blur(5px)'; for(let i=0;i<(n>1?6:2);i++){const t=R()*6.283; fluffy(M.x+30+Math.cos(t)*190,M.y+Math.sin(t)*150,12+R()*9,8+R()*5,'rgba(236,222,205,.14)');}
     x.filter='none';
+  }
+  if(o.npdr){ // 散在微血管瘤、點片狀出血，少量滲出；n 控制多寡
+    const n=o.npdr;
+    for(let i=0;i<34*n;i++){const [px,py]=pole(285); if(Math.hypot(px-M.x,py-M.y)<45||Math.hypot(px-D.x,py-D.y)<FG.DR+8) continue; dot(px,py,1.1+R()*1.4,'rgba(88,10,4,.9)');}
+    x.filter='blur(1.1px)';
+    for(let i=0;i<15*n;i++){const [px,py]=pole(310); if(Math.hypot(px-M.x,py-M.y)<60||Math.hypot(px-D.x,py-D.y)<FG.DR+12) continue; blot(px,py,3+R()*5,`rgba(${70+R()*25|0},9,3,${.6+R()*.3})`);}
+    x.filter='none';
+    for(let i=0;i<16*n;i++){const px=M.x-40+(R()-.5)*62,py=M.y-128+(R()-.5)*40,c=`rgba(238,${198+R()*20|0},${100+R()*40|0},${.55+R()*.3})`; R()<.4?blot(px,py,2+R()*2.5,c):dot(px,py,.8+R()*1.7,c);}
+    xs.filter='blur(4px)'; fluffy(M.x+70,M.y+135,13,8,'rgba(236,222,205,.2)'); if(n>1) fluffy(M.x+120,M.y-150,14,9,'rgba(236,222,205,.2)'); xs.filter='none';
+  }
+  if(o.brvoOld){ // 顳上方扇形區：轉暗、量減少的火焰狀出血，滲出增多
+    xs.save(); xs.filter='blur(24px)'; xs.fillStyle='rgba(50,12,4,.3)'; xs.beginPath(); xs.moveTo(D.x-30,D.y-30);
+    for(let t=-2.9;t<=-1.9;t+=.1){xs.lineTo(D.x+Math.cos(t)*340,D.y+Math.sin(t)*300);} xs.closePath(); xs.fill(); xs.restore();
+    xs.save(); xs.filter='blur(1.8px)';
+    for(let i=0;i<330;i++){ const th=-2.92+R()*1.08, r=70+Math.pow(R(),.8)*290, px=D.x+Math.cos(th)*r, py=D.y+Math.sin(th)*r*.9;
+      if(py>M.y-30||Math.hypot(px-M.x,py-M.y)<55) continue;
+      const ori=Math.atan2(py-M.y,px-M.x)+Math.PI/2+(R()-.5)*.4;
+      xs.fillStyle=`rgba(${48+R()*22|0},10,4,${.25+R()*.4})`; xs.beginPath(); xs.ellipse(px,py,4+R()*9,1.4+R()*2.4,ori,0,7); xs.fill(); }
+    xs.restore();
+    xs.filter='blur(5px)'; for(let i=0;i<3;i++) fluffy(M.x+30+R()*150,M.y-85-R()*85,11+R()*6,7+R()*4,'rgba(236,222,205,.17)'); xs.filter='none';
+    for(let i=0;i<75;i++){const t=-Math.PI*(.08+.84*R()), r=44+R()*34; dot(M.x+Math.cos(t)*r*1.2,M.y+Math.sin(t)*r*.85,1+R()*1.8,`rgba(238,204,118,${.55+R()*.35})`);}
+  }
+  if(o.nv){ // 視盤上與血管旁細小彎曲的新生血管網
+    const NR=rng(808), tuft=(cx,cy,rad,n)=>{ xs.save(); xs.lineCap='round'; xs.filter='blur(.5px)';
+      for(let i=0;i<n;i++){ let a=NR()*6.283, px=cx+(NR()-.5)*rad*.5, py=cy+(NR()-.5)*rad*.5; xs.strokeStyle=`rgba(${118+NR()*30|0},14,8,${.6+NR()*.3})`; xs.lineWidth=1.1+NR()*1.1; xs.beginPath(); xs.moveTo(px,py);
+        for(let k=0;k<16;k++){ a+=(NR()-.5)*1.7; px+=Math.cos(a)*rad*.13; py+=Math.sin(a)*rad*.13; const d=Math.hypot(px-cx,py-cy); if(d>rad) a=Math.atan2(cy-py,cx-px); xs.lineTo(px,py);} xs.stroke(); } xs.restore(); };
+    tuft(D.x-6,D.y-20,62,22); tuft(D.x-120,D.y-185,58,11); tuft(D.x-150,D.y+190,52,9);
   }
   if(o.brvo){
     // v2：對照真圖，出血為大片、暗紅、沿神經纖維走向的扇形區
@@ -866,6 +923,35 @@ const CASES={
     rn:{od:{cd:.3,rim:'1.46',cup:'0.06',loss:[[95,30,-.12]]},os:{cd:.3,rim:'1.45',cup:'0.06'}},
     his:{va:'0.4 / 1.0',iop:'17 / 16',note:'高血壓 8 年，血壓控制不穩'},
     note:'顳上方一個扇形區域布滿火焰狀出血，該區靜脈變粗、彎曲，夾雜棉絮斑；黃斑上半有滲出。OCT 黃斑囊狀水腫。視網膜和視野上下左右顛倒，所以視野缺的是下鼻側。高血壓是常見誘因；Kanski 整理的證型以氣滯血瘀最常見。'},
+  npdr:{name:'報告範本 npdr',
+    fu:{cd:.3,npdr:1.6,reflex:false},fuOS:{cd:.3,npdr:1.1,reflex:false},
+    oct:{hrf:5},octOS:{hrf:3},
+    vf:{vfDep:(xn,y,ecc,R)=>R()<.14?2+R()*3:0,va:'0.8'},vfOS:{vfDep:(xn,y,ecc,R)=>R()<.1?2+R()*2:0,va:'0.8'},
+    rn:{od:{cd:.3,rim:'1.42',cup:'0.07'},os:{cd:.3,rim:'1.44',cup:'0.06'}},
+    his:{va:'0.8 / 0.8',iop:'15 / 16',note:'示範用'},note:'報告範本。'},
+  brvoTx:{name:'報告範本 brvoTx',
+    fu:{cd:.3,brvoOld:true,reflex:false},fuOS:{cd:.3},
+    oct:{edema:.42,cyst:8,hrf:14},octOS:{},
+    vf:{vfDep:(xn,y,ecc)=>(y<0&&xn>-4?5+7*clamp((xn+4)/24,0,1):0),fovea:28,va:'0.5'},vfOS:{va:'1.0'},
+    rn:{od:{cd:.3,rim:'1.46',cup:'0.06',loss:[[95,30,-.08]]},os:{cd:.3,rim:'1.45',cup:'0.06'}},
+    his:{va:'0.5 / 1.0',iop:'16 / 16',note:'示範用'},note:'報告範本。'},
+  pdrVh:{name:'報告範本 pdrVh',
+    fu:{cd:.3,npdr:1.5,vh:true,reflex:false},fuOS:{cd:.3,npdr:2.6,nv:true,reflex:false},
+    oct:{},octOS:{hrf:10,edema:.05},
+    vf:{},vfOS:{vfDep:(xn,y,ecc,R)=>1+(R()<.3?2+R()*4:0),va:'0.6'},
+    rn:{od:{cd:.3},os:{cd:.3}},
+    his:{va:'HM / 0.6',iop:'15 / 15',note:'示範用'},note:'報告範本。'},
+  crao:{name:'報告範本 crao',
+    fu:{cd:.3,pallor:true,reflex:false},fuOS:{cd:.3},
+    oct:{},octOS:{},vf:{vfDep:()=>27,fovea:4,va:'0.02'},vfOS:{},
+    rn:{od:{cd:.3},os:{cd:.3}},
+    his:{va:'0.02 / 0.8',iop:'14 / 14',note:'示範用'},note:'報告範本。'},
+  tmb:{name:'報告範本 tmb',
+    fu:{cd:.35,reflex:false},fuOS:{cd:.35,reflex:false},
+    oct:{chThin:.75},octOS:{chThin:.75},
+    vf:{vfDep:(xn,y,ecc,R)=>1+R()*1.5,va:'0.8'},vfOS:{vfDep:(xn,y,ecc,R)=>1+R()*1.5,va:'0.8'},
+    rn:{od:{cd:.35,rim:'1.36',cup:'0.08'},os:{cd:.35,rim:'1.35',cup:'0.08'}},
+    his:{va:'0.8 / 0.8',iop:'14 / 14',note:'示範用'},note:'報告範本。'},
   wamd:{name:'濕性黃斑部病變',
     fu:{cd:.3,wamd:true,reflex:false},fuOS:{cd:.3,drusen:60},
     oct:{ped:62,srf:30,srfW:150,shrm:true,edema:.3,cyst:5},octOS:{drusenOCT:6},

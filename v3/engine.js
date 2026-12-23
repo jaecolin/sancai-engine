@@ -1267,7 +1267,8 @@ function judge(){
   const jam=B.nodes.some(n=>n.jam);
   R.heavy=A.tot>20; R.bj=bjScore();
   if(R.stop) R.out='stop'; else if(R.er) R.out='er'; else if(R.up) R.out='up'; else if(R.greasy) R.out='greasy'; else if(R.cold||B.bad.has('coldhit')) R.out='cold';
-  else R.out=CASE.judgeOut(R,B,A,jam);
+  else { R.pen=CASE.pen?CASE.pen(R,B,A):null; R.out=CASE.judgeOut(R,B,A,jam); }
+  if(CASE.pen&&!R.pen) R.pen=CASE.pen(R,B,A);   // 病例檔可設額外扣分（例如沒問用藥就開活血藥）
   return R;
 }
 
@@ -1301,10 +1302,10 @@ function chartRows(R){
     demo:Object.keys(DXO).map(k=>`<p><b>${DXO[k].n}</b>　${DXO[k].r}</p>`).join(''),
     say:davg>=.99?CASE.rv.dxOk:CASE.rv.dxNo});
   const tips=Object.keys(NEED).filter(k=>(A.cov[k]||0)<.6).map(k=>TIPS[k]), flags=A.flags.map(k=>AVOID[k].why);
-  rows.push({n:'處方',st:flags.length?'no':A.score>=.7?'ok':A.score>=.4?'half':'no',
+  rows.push({n:'處方',st:flags.length||R.pen?'no':A.score>=.7?'ok':A.score>=.4?'half':'no',
     mine:`<p>${S.rx.items.map(i=>DRUGS.find(d=>d.k===i.k).n+' '+i.dose+'g').join('、')||'（沒開藥）'}</p><p>針：${[...S.rx.acu].map(k=>ACU.find(a=>a.k===k).n).join('、')||'（無）'}</p><p class="tip">病機吻合度 ${Math.round(A.score*100)}%</p>`,
     demo:`<p>${DEMO.rx.join('、')}（7 天）</p><p>針：${DEMO.acu.join('、')}</p><p class="tip">${DEMO.rxNote}</p>`,
-    say:flags[0]||tips[0]||CASE.rv.rxOk});
+    say:(R.pen?R.pen.t:'')+(flags[0]||(R.pen?'':tips[0]||CASE.rv.rxOk))});
   const order=B.played.map(id=>B.units.find(u=>u.id===id).n);
   rows.push({n:'治療作戰',st:R.out==='best'?'ok':R.out==='mid'?'half':'no',
     mine:`<p>${order.join(' → ')||'（沒有出兵）'}</p>`, demo:`<p>${DEMO.order.join(' → ')}</p>`,
@@ -1335,8 +1336,8 @@ function openReview(){
   const R=S.result, A=R.A;
   const found=Object.keys(CLUES).filter(k=>S.clues.has(k)), miss=Object.keys(CLUES).filter(k=>!S.clues.has(k));
   const dxPts=Object.values(R.dxOk).reduce((a,b)=>a+b,0);
-  let pts=found.length*2 + S.reports.size*2 + R.bj.pts + dxPts*5 + A.score*25 + R.good*2 - R.mustMiss.length*6 - (R.up||R.greasy||R.cold?10:0) - (R.stop?40:0) - (R.er?10:0) - R.badO.length*4;
-  pts+=(R.out==='best'?8:R.out==='mid'?3:0); pts=Math.max(0,Math.round(pts)); const grade=R.stop?'丁':pts>=85?'甲':pts>=65?'乙':pts>=45?'丙':'丁';
+  let pts=found.length*2 + S.reports.size*2 + R.bj.pts + dxPts*5 + A.score*25 + R.good*2 - R.mustMiss.length*6 - (R.up||R.greasy||R.cold||R.out==='blood'?10:0) - (R.stop?40:0) - (R.er?10:0) - R.badO.length*4 - (R.pen?R.pen.pts:0);
+  pts+=(R.out==='best'?8:R.out==='mid'?3:0); pts=Math.max(0,Math.round(pts)); let grade=R.stop?'丁':pts>=85?'甲':pts>=65?'乙':pts>=45?'丙':'丁'; const cap=CASE.cap&&CASE.cap(R); if(cap&&'甲乙丙丁'.indexOf(cap)>'甲乙丙丁'.indexOf(grade)) grade=cap;   // 病例檔可設評等上限（安全沒過關）
   const hdr=CASE.rv.hdr[R.out];
   const dxRow=k=>{ const d=DXO[k], v=R.dxOk[k]; return `<li class="${v===1?'ok-t':v?'':'no-t'}">${d.n}：你選「${S.dx[k]}」${v===1?' ✓':v?'（接近）':'，應為「'+d.r+'」'}</li>`; };
   const tips=Object.keys(NEED).filter(k=>(A.cov[k]||0)<.6).map(k=>TIPS[k]);
@@ -1362,6 +1363,7 @@ function openReview(){
    <div class="sec"><h3>五、安全與衛教</h3><ul>
      ${R.stop?`<li class="no-t">${CASE.rv.stop}</li>`:''}
      ${R.er?`<li class="no-t">${CASE.rv.er}</li>`:''}
+     ${R.pen?`<li class="no-t">${R.pen.t}</li>`:''}
      ${R.mustMiss.map(o=>`<li class="no-t">沒交代：${o.t}</li>`).join('')}
      ${R.badO.map(o=>`<li class="no-t">${o.t}：${o.why||'這一項不該交代。'}</li>`).join('')}
      ${ORDERS.filter(o=>o.good&&S.rx.orders.has(o.k)).map(o=>`<li class="ok-t">${o.t}</li>`).join('')}
@@ -1728,7 +1730,7 @@ function urgReview(){
   if(T.rx) h+=sec('眼科處理後的中醫接手（講解用，當天不開）',`<p><b>中藥</b>　${T.rx.join('、')}</p><p><b>針灸</b>　${T.acu.join('、')}</p><ul>${T.why.map(t=>li('',t)).join('')}</ul>${tb(['不適合的藥','會怎樣'],T.avoid)}`);
   h+=sec('師父的話',`<ul>${URG.master.map(t=>li('',t)).join('')}</ul>`);
   $('#reviewBody').innerHTML=`<div class="review">${gradeDiv(!o.ok&&!o.slow?'丁':!urgOk()?(pts>=45?'丙':'丁'):pts>=85?'甲':pts>=65?'乙':'丙')}<h2>${urgOk()?URG.hdr.ok:URG.hdr.no}</h2>${h}<p class="tip">${CASE.tutor?'':`總分 ${pts}，`}看診 ${Math.round(U.t)} 分鐘。${CASE.tutor?'':'分數與'}時間規則是遊戲用的設定。</p></div>`;
-  REPORT_READY.then(()=>{ const c=CASES[CASE.rep], box=$('#urgFig'); if(!box||CASE.noFig) return; const mk=t=>{ const f=document.createElement('figure'), v=document.createElement('canvas'); f.style.margin='0'; v.style.cssText='width:100%;border-radius:6px;background:#fff'; f.append(v); f.insertAdjacentHTML('beforeend',`<figcaption class="tip">${t}</figcaption>`); box.append(f); return v; };
+  REPORT_READY.then(()=>{ const c=CASES[CASE.rep], box=$('#urgFig'); if(!box||(CASE.noFig&&!URG.figs)) return; const mk=t=>{ const f=document.createElement('figure'), v=document.createElement('canvas'); f.style.margin='0'; v.style.cssText='width:100%;border-radius:6px;background:#fff'; f.append(v); f.insertAdjacentHTML('beforeend',`<figcaption class="tip">${t}</figcaption>`); box.append(f); return v; };
     if(URG.figs){ const bf=document.createElement('canvas'); URG.figs.forEach(g=>{ if(g.ok&&!urgOk()) return; const k=CASES[g.rep||CASE.rep], v=mk(g.t), os=g.eye==='OS', q=(n,sd)=>({...((os&&k[n+'OS'])||k[n]),...(g.o||{}),eye:g.eye,seed:sd});
       if(g.p==='fundus') drawFundus(v,q('fu',os?34:21)); if(g.p==='vf') drawVF(v,q('vf',os?4:3)); if(g.p==='rnfl') drawRNFL(v,k.rn.od,k.rn.os);
       if(g.p==='oct'){ drawFundus(bf,q('fu',os?34:21)); drawOCT(v,q('oct',os?9:7),bf); } }); return; }
@@ -1790,7 +1792,7 @@ const TSTEP={
   revisit:{st:5,from:4,ovls:['ovlDay','ovlHIS','ovlBT'],q:true,at:()=>{ const W=S.day2&&S.day2.wen; if(!W) return null;
     if(shown('ovlDay')) return ['#dayBody [data-pick]','點病人叫號。']; if(S.phase!=='wen') return null;
     if(shown('ovlBT')) return TSTEP.battle.at();
-    if(!shown('ovlHIS')){ if($('#qmenu').classList.contains('show')&&W.asked.length<REV_BUDGET) return ['#qmenu',`還能問 ${REV_BUDGET-W.asked.length} 題。`];
+    if(!shown('ovlHIS')){ if($('#qmenu').classList.contains('show')) return W.asked.length<REV_BUDGET?['#qmenu',`還能問 ${REV_BUDGET-W.asked.length} 題。${W.asked.length>=2?'問夠了就按「收起」。':''}`]:['#qx','問完了，先收起問診。'];
       return W.asked.length<2?['#acts [data-wa="q"]','先問哪裡變了。']:W.look.length<2?['#acts [data-wa="tongue"]:not(:disabled), #acts [data-wa="pulse"]:not(:disabled)','再看舌把脈。']:['#acts [data-wa="his"], #monF','到門診系統改方。']; }
     return !W.dir?(his('rv')||['#hisFull .dirs','選守方、加減，還是改方。']):(his('rx')||['#send','上次的處方已經帶進來。改好就送出。']); }},
   review:{st:7,from:6,ovl:'ovlReview',at:()=>shown('ovlReview')?null:['#toRev, #uRev','到病歷室。'],next:'完成教學'},
