@@ -28,7 +28,7 @@ function fresh(){
      shen:null, va:{seen:false,pin:false,done:false}, reports:new Set(),
      dx:{wm:'',name:'',zx:'',fa:''},
      bj:{place:{},sel:null,key:'',xing:[],wei:[],shi:''}, bt:null,
-     rx:{items:[],days:7,acu:new Set(),orders:new Set()},
+     rx:{items:[],days:CASE.days?CASE.days.def:7,acu:new Set(),orders:new Set()},
      hisTab:'rec', imgTab:CASE.repTabs[0], imgEye:'OD', lt:'tongue', pt:'pulse', result:null};
 }
 fresh();
@@ -1023,6 +1023,7 @@ const ACU_SRC=`
 足厥陰肝經|章門|ㄓㄇ|募|健脾:.5,疏肝:.3
 足厥陰肝經|期門|ㄑㄇ|募|疏肝:.8,行氣:.5
 督脈|長強|ㄔㄑ|絡|安神:.2
+督脈|命門|ㄇㄇ||溫陽:1
 督脈|大椎|ㄉㄓ||清熱:.8,通頸:.5
 督脈|風府|ㄈㄈ||通頸:.8
 督脈|百會|ㄅㄏ||升提:1
@@ -1091,7 +1092,7 @@ function hisRX(){
        ${S.rx.items.map((it,i)=>{const d=DRUGS.find(x=>x.k===it.k); return `<tr class="${d.f?'fxrow':''}"><td>${d.n}${d.f?' <span class="tag">複方</span>':''}</td><td><input type="number" min="0.5" max="12" step="0.1" value="${it.dose}" data-dose="${i}"></td><td><button data-del="${i}" style="font-size:12px;padding:1px 8px">刪</button></td></tr>`;}).join('')||'<tr><td colspan="3" class="blank">從左邊藥櫃點藥或輸入注音加入（複方排上面，單味藥依序往下）</td></tr>'}
        <tr><th>合計</th><th>${tot.toFixed(1)} g／日</th><th></th></tr></table>
      ${S.rx.acu.size?`<div style="margin:6px 0">針：${ACU.filter(a=>S.rx.acu.has(a.k)).map(a=>a.n).join('、')}</div>`:''}
-     <div style="margin:6px 0">天數 <select id="days">${[7,14].map(d=>`<option ${S.rx.days===d?'selected':''}>${d}</option>`).join('')}</select> 天</div>
+     <div style="margin:6px 0">天數 <select id="days">${(CASE.days?CASE.days.opt:[7,14]).map(d=>`<option ${S.rx.days===d?'selected':''}>${d}</option>`).join('')}</select> 天</div>
      ${$('#easy').checked?`<h4 style="margin-top:8px">藥力分析 <span class="tag d">入門提示．AI草稿</span></h4>${analysisHTML(analyze())}`:''}
      <div style="margin-top:12px;text-align:right"><button class="btn2 big" id="send">${S.visit===2?'回診處方開好，進入治療作戰':'處方開好，進入治療作戰'}</button></div>
      <p id="sendMsg" class="warn"></p>
@@ -1205,7 +1206,7 @@ function openBattle(){ btFresh(); $('#ovlBT').classList.add('show'); renderBT();
 function renderBT(){
   const B=S.bt, easy=$('#easy').checked;
   $('#btBody').innerHTML=`<div class="bt">
-   <div class="lead">${S.visit===2?'<b>回診作戰</b>：上次結束時的關卡狀態，過了一週有些又回堵了一點。':''}${BT0.lead}黑點是「堵」，黃點是「虛」。你處方裡的每一味藥、每一針都是一支部隊，全部都會上場；你要決定的是<b>出兵的先後</b>（先攻哪裡、後補哪裡），順序會影響效果。</div>
+   <div class="lead">${S.visit===2?'<b>回診作戰</b>：上次結束時的關卡狀態，過了'+(CASE.gap||'一週')+'有些又回堵了一點。':''}${BT0.lead}黑點是「堵」，黃點是「虛」。你處方裡的每一味藥、每一針都是一支部隊，全部都會上場；你要決定的是<b>出兵的先後</b>（先攻哪裡、後補哪裡），順序會影響效果。</div>
    <div class="grid2">
     <div>
      <div class="btm">${BT0.yuName}${pips2(B.yu,BT0.glob.kind||'du')}</div>
@@ -1253,7 +1254,7 @@ function finishVisit(){
   const er=ORDERS.some(o=>o.er&&S.rx.orders.has(o.k)), L=er?CASE.leave.er:CASE.leave.ok;
   talk([{who:'doc',t:L[0].replace('{days}',S.rx.days)},{who:'pat',face:CASE.faces.talk,t:L[1]}],()=>{
     const p=$('#pat'); p.className='fig leave'; $('#more').hidden=true; $('#acts').hidden=true;
-    setTimeout(()=>{ $('#fade').textContent='一 週 後'; $('#fade').classList.add('show');
+    setTimeout(()=>{ $('#fade').textContent=[...(CASE.gap||'一週')+'後'].join(' '); $('#fade').classList.add('show');
       setTimeout(()=>{ p.className='fig'; $('#fade').classList.remove('show'); startDay2(); },1800); },2300);
   });
 }
@@ -1304,7 +1305,7 @@ function chartRows(R){
   const tips=Object.keys(NEED).filter(k=>(A.cov[k]||0)<.6).map(k=>TIPS[k]), flags=A.flags.map(k=>AVOID[k].why);
   rows.push({n:'處方',st:flags.length||R.pen?'no':A.score>=.7?'ok':A.score>=.4?'half':'no',
     mine:`<p>${S.rx.items.map(i=>DRUGS.find(d=>d.k===i.k).n+' '+i.dose+'g').join('、')||'（沒開藥）'}</p><p>針：${[...S.rx.acu].map(k=>ACU.find(a=>a.k===k).n).join('、')||'（無）'}</p><p class="tip">病機吻合度 ${Math.round(A.score*100)}%</p>`,
-    demo:`<p>${DEMO.rx.join('、')}（7 天）</p><p>針：${DEMO.acu.join('、')}</p><p class="tip">${DEMO.rxNote}</p>`,
+    demo:`<p>${DEMO.rx.join('、')}（${CASE.days?CASE.days.def:7} 天）</p><p>針：${DEMO.acu.join('、')}</p><p class="tip">${DEMO.rxNote}</p>`,
     say:(R.pen?R.pen.t:'')+(flags[0]||(R.pen?'':tips[0]||CASE.rv.rxOk))});
   const order=B.played.map(id=>B.units.find(u=>u.id===id).n);
   rows.push({n:'治療作戰',st:R.out==='best'?'ok':R.out==='mid'?'half':'no',
@@ -1336,7 +1337,7 @@ function openReview(){
   const R=S.result, A=R.A;
   const found=Object.keys(CLUES).filter(k=>S.clues.has(k)), miss=Object.keys(CLUES).filter(k=>!S.clues.has(k));
   const dxPts=Object.values(R.dxOk).reduce((a,b)=>a+b,0);
-  let pts=found.length*2 + S.reports.size*2 + R.bj.pts + dxPts*5 + A.score*25 + R.good*2 - R.mustMiss.length*6 - (R.up||R.greasy||R.cold||R.out==='blood'?10:0) - (R.stop?40:0) - (R.er?10:0) - R.badO.length*4 - (R.pen?R.pen.pts:0);
+  let pts=found.length*2 + S.reports.size*2 + R.bj.pts + dxPts*5 + A.score*25 + R.good*2 - R.mustMiss.length*6 - (R.up||R.greasy||R.cold||R.out==='blood'||R.out==='hot'?10:0) - (R.stop?40:0) - (R.er?10:0) - R.badO.length*4 - (R.pen?R.pen.pts:0);
   pts+=(R.out==='best'?8:R.out==='mid'?3:0); pts=Math.max(0,Math.round(pts)); let grade=R.stop?'丁':pts>=85?'甲':pts>=65?'乙':pts>=45?'丙':'丁'; const cap=CASE.cap&&CASE.cap(R); if(cap&&'甲乙丙丁'.indexOf(cap)>'甲乙丙丁'.indexOf(grade)) grade=cap;   // 病例檔可設評等上限（安全沒過關）
   const hdr=CASE.rv.hdr[R.out];
   const dxRow=k=>{ const d=DXO[k], v=R.dxOk[k]; return `<li class="${v===1?'ok-t':v?'':'no-t'}">${d.n}：你選「${S.dx[k]}」${v===1?' ✓':v?'（接近）':'，應為「'+d.r+'」'}</li>`; };
@@ -1486,7 +1487,7 @@ function startWen(){
   const D=S.day2, W=D.wen, R=S.result, o=OUT[R.out], C=REV[W.g];
   D.cur=W; W.start=D.clock; S.patName=CASE.alt; S.phase='wen'; S.visit=2; S.fire=!!C.fire;
   NEED=C.need; resetAvoid(); if(C.avoid) Object.entries(C.avoid).forEach(([k,m])=>AVOID[k].max=m);
-  S.rx={items:S.v1.rx.items.map(i=>({...i})),days:7,acu:new Set(S.v1.rx.acu),orders:new Set(S.v1.rx.orders)}; S.bt=null; S.hisTab='rv';
+  S.rx={items:S.v1.rx.items.map(i=>({...i})),days:CASE.days?CASE.days.def:7,acu:new Set(S.v1.rx.acu),orders:new Set(S.v1.rx.orders)}; S.bt=null; S.hisTab='rv';
   // 作戰起點：上次結束時的關卡，過了一週回堵三成
   const e=S.v1.bt, back=.3;
   S.btStart={yu:Math.min(3,e.yu+(BT0.yu-e.yu)*back),nodes:e.nodes.map(n=>{ const b0=BT0.nodes.find(x=>x.k===n.k);
@@ -1615,7 +1616,7 @@ function dayReviewHTML(){
     html+=sec('先看誰',`<p class="${ok?'ok-t':'no-t'}">叫號順序：${D.order.map(name).join(' → ')}${ok?'。急症先看，對。':`。${name(DAY.urgent)}在候診室等了 ${Math.round(urgentWait())} 分鐘。`}</p><p>師父：${DAY.triageTalk}</p>`); }
   DAY.rows.forEach(r=>{ if(r.k!=='self'&&DAY.extra[r.k].review) html+=sec(DAY.extra[r.k].reviewTitle,DAY.extra[r.k].review()); });
   html+=sec(`${CASE.alt}回診：守方還是改方`,`
-     <p>上週的結果：${{good:'有感',mid:'動了一點',low:'沒變化',wrong:'誤治',stop:DAY.stopName||'安全出問題',...(DAY.groupName||{})}[D.wen.g]}。${C.sum}</p>
+     <p>${CASE.gap?'上次':'上週'}的結果：${{good:'有感',mid:'動了一點',low:'沒變化',wrong:'誤治',stop:DAY.stopName||'安全出問題',...(DAY.groupName||{})}[D.wen.g]}。${C.sum}</p>
      <p>你問了：${D.wen.asked.map(id=>REVQ_BASE.find(q=>q.id===id).q).join('；')||'（沒問）'}${R2.look?'；也看了舌脈':'；沒有看舌把脈'}</p>
      ${C.key.filter(k=>!D.wen.asked.includes(k)).length?`<p class="no-t">漏問的關鍵：${C.key.filter(k=>!D.wen.asked.includes(k)).map(k=>REVQ_BASE.find(q=>q.id===k).q).join('；')}</p>`:'<p class="ok-t">關鍵的變化都問到了。</p>'}
      <p class="${R2.dirOk>=1?'ok-t':R2.dirOk?'':'no-t'}">處置方向：你選「${R2.dir}」，這次應為「${C.dir}」。</p>
