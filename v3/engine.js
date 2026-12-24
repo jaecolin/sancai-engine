@@ -154,12 +154,15 @@ $$('[data-close]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); b.closest('.ov
 /* =================== 影像報告 =================== */
 
 const fundusCache={};
-function caseOpt(part){const c=CASES[CASE.rep]; return S.imgEye==='OD'?c[part]:(c[part+'OS']||c[part]);}
-function getFundus(){ const k=S.imgEye; if(fundusCache[k]) return fundusCache[k];
-  const cv=document.createElement('canvas'); drawFundus(cv,{...caseOpt('fu'),eye:k,seed:k==='OD'?21:34}); return fundusCache[k]=cv; }
+/* 回診看新報告：REV 那一組設 rep:{k:報告範本, tabs, eye, note:{分頁:文字}} */
+function revRep(){ return S.visit===2&&S.day2&&S.day2.wen&&typeof REV==='object'&&REV[S.day2.wen.g]?REV[S.day2.wen.g].rep||null:null; }
+function repKey(){ const r=revRep(); return r?r.k:CASE.rep; }
+function caseOpt(part){const c=CASES[repKey()]; return S.imgEye==='OD'?c[part]:(c[part+'OS']||c[part]);}
+function getFundus(){ const k=S.imgEye, ck=repKey()+k; if(fundusCache[ck]) return fundusCache[ck];
+  const cv=document.createElement('canvas'); drawFundus(cv,{...caseOpt('fu'),eye:k,seed:k==='OD'?21:34}); return fundusCache[ck]=cv; }
 function renderImg(){
-  const b=$('#imgBody'); b.innerHTML=''; const c=CASES[CASE.rep], tab=S.imgTab, eye=S.imgEye;
-  S.reports.add(tab); addRec('報告',REP_NOTE[tab]);
+  const b=$('#imgBody'); b.innerHTML=''; const c=CASES[repKey()], tab=S.imgTab, eye=S.imgEye, rr=revRep();
+  if(!rr){ S.reports.add(tab); addRec('報告',REP_NOTE[tab]); }
   const wrap=document.createElement('div'); wrap.style.cssText='display:flex;flex-direction:column;gap:10px;align-items:center';
   if(tab==='fundus'){ const f=getFundus(); const cv=document.createElement('canvas'); cv.width=800; cv.height=800; cv.getContext('2d').drawImage(f,0,0); cv.style.width='min(560px,100%)'; wrap.appendChild(cv); }
   if(tab==='oct'){ const cv=document.createElement('canvas'); const t=drawOCT(cv,{...caseOpt('oct'),eye,seed:eye==='OD'?7:9},getFundus()); cv.style.width='min(1000px,100%)'; wrap.appendChild(cv);
@@ -171,7 +174,7 @@ function renderImg(){
     h.insertAdjacentHTML('beforeend',`<div class="mark" style="left:${mk[0]}%;top:${mk[1]}%;width:${mk[2]}%;height:${mk[3]}%"></div>`); }
   b.appendChild(wrap);
   const n=document.createElement('div'); n.className='note';
-  n.innerHTML=`<b>${CASE.consult?"這份報告的內容":"這份報告記進四診紀錄"}：</b><br>${REP_NOTE[tab]}<br><br><small>完整判讀重點在講評時由師父說明。病例是虛構的；影像底圖取自公開資料集的正常眼（CC BY 4.0），病變由程式加上。</small>`;
+  n.innerHTML=`<b>${CASE.consult||rr?"這份報告的內容":"這份報告記進四診紀錄"}：</b><br>${rr?rr.note[tab]:REP_NOTE[tab]}<br><br><small>完整判讀重點在講評時由師父說明。病例是虛構的；影像底圖取自公開資料集（CC BY 4.0），病變由程式加上。</small>`;
   b.appendChild(n); hud();
 }
 $$('[data-tab]').forEach(bt=>bt.onclick=()=>{S.imgTab=bt.dataset.tab; $$('[data-tab]').forEach(z=>z.classList.toggle('on',z===bt)); renderImg();});
@@ -196,7 +199,7 @@ function renderShen(){
      ${SG.map(o=>`<button class="opt ${done?(o.k===CASE.shen.right?'right':(S.shen===o.k?'wrong':'')):''}" data-sg="${o.k}" ${done?'disabled':''}>${o.t}<small>${o.sub}</small></button>`).join('')}
      ${done?`<div class="fb ${S.shen===CASE.shen.right?'ok':'no'}">${CASE.shen.fb}</div><p class="tip">神光五態出自〈林佑彥醫師．神光觀點〉整理筆記</p>`:''}
    </div></div>`;
-  $$('#shenBody [data-sg]').forEach(b=>b.onclick=()=>{ S.shen=b.dataset.sg; CASE.shen.clue?addRec('望',CLUES[CASE.shen.clue].t,CASE.shen.clue):addRec('望',CASE.shen.rec,null,true); renderShen(); hud(); });
+  $$('#shenBody [data-sg]').forEach(b=>b.onclick=()=>{ S.shen=b.dataset.sg; CASE.shen.clue?(addRec('望',CLUES[CASE.shen.clue].t,CASE.shen.clue),(CASE.shen.also||[]).forEach(k=>addRec('望',CLUES[k].t,k))):addRec('望',CASE.shen.rec,null,true); renderShen(); hud(); });
 }
 $('#patImg').onclick=()=>{ if($('#pat').classList.contains('free')) openShen(); };
 
@@ -1267,7 +1270,8 @@ function judge(){
   R.up=B.bad.has('up'); R.greasy=B.bad.has('greasy'); R.cold=A.flags.includes('清熱');
   const jam=B.nodes.some(n=>n.jam);
   R.heavy=A.tot>20; R.bj=bjScore();
-  if(R.stop) R.out='stop'; else if(R.er) R.out='er'; else if(R.up) R.out='up'; else if(R.greasy) R.out='greasy'; else if(R.cold||B.bad.has('coldhit')) R.out='cold';
+  const fo=ORDERS.find(o=>o.fatal&&O.has(o.k)), pre=CASE.preOut&&CASE.preOut(R,B,A);   // 致命醫囑可指定自己的結果（out）；病例檔可設優先判定的結果
+  if(R.stop) R.out=fo.out||'stop'; else if(pre) R.out=pre; else if(R.er) R.out='er'; else if(R.up) R.out='up'; else if(R.greasy) R.out='greasy'; else if(R.cold||B.bad.has('coldhit')) R.out='cold';
   else { R.pen=CASE.pen?CASE.pen(R,B,A):null; R.out=CASE.judgeOut(R,B,A,jam); }
   if(CASE.pen&&!R.pen) R.pen=CASE.pen(R,B,A);   // 病例檔可設額外扣分（例如沒問用藥就開活血藥）
   return R;
@@ -1506,17 +1510,23 @@ function wenLight(){
   $('#hisMini').classList.remove('off');
   $('#hisMini').innerHTML=`<div class="bar">門診系統．回診</div>${DAY.revMini(o)}`;
   $('#monFscr').classList.add('glow');
+  const rr=revRep(); if(rr){ $('#imgMini').classList.remove('off'); $('#imgMini span').textContent='新影像 '+rr.tabs.length+' 份'; $('#monVscr').classList.add('glow');
+    REPORT_READY.then(()=>drawFundus($('#miniFundus'),{...((rr.eye==='OS'&&CASES[rr.k].fuOS)||CASES[rr.k].fu),eye:rr.eye||'OD',seed:rr.eye==='OS'?34:21})); }
 }
+function revTabs(t){ $$('[data-tab]').forEach(b=>b.hidden=!t.includes(b.dataset.tab)); }
+function openRevImg(){ const rr=revRep(); if(!rr) return; revTabs(rr.tabs); S.imgTab=rr.tabs[0]; S.imgEye=rr.eye||'OD';
+  $$('[data-tab]').forEach(z=>z.classList.toggle('on',z.dataset.tab===S.imgTab)); $$('[data-eye]').forEach(z=>z.classList.toggle('on',z.dataset.eye===S.imgEye)); openImg(); }
 const REV_BUDGET=4;
 function wenActs(msg){
   const W=S.day2.wen, left=REV_BUDGET-W.asked.length, w=$('#who'); w.className='who sys'; w.textContent='系統';
   $('#line').innerHTML=msg||'回診要看的是「變了什麼」。問幾個關鍵，再看舌把脈，然後到門診系統決定守方還是改方。';
   $('#more').hidden=true;
-  $('#acts').innerHTML=`<button class="go" data-wa="q">問變化（剩 ${left} 題）</button><button data-wa="tongue" ${W.look.includes('tongue')?'disabled':''}>看舌</button><button data-wa="pulse" ${W.look.includes('pulse')?'disabled':''}>把脈</button><button data-wa="his">門診系統．回診改方</button>`;
+  $('#acts').innerHTML=`<button class="go" data-wa="q">問變化（剩 ${left} 題）</button><button data-wa="tongue" ${W.look.includes('tongue')?'disabled':''}>看舌</button><button data-wa="pulse" ${W.look.includes('pulse')?'disabled':''}>把脈</button>${revRep()?'<button data-wa="img">看新的報告</button>':''}<button data-wa="his">門診系統．回診改方</button>`;
   $('#acts').hidden=false;
   $$('#acts [data-wa]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const a=b.dataset.wa, C=REV[W.g];
     if(a==='q') return wenQ();
     if(a==='his') return openHIS();
+    if(a==='img') return openRevImg();
     W.look.push(a); tick(COST.look);
     wenActs(`<b>${a==='tongue'?C.tongue:C.pulse}</b>${AI_TAG}`); });
 }
@@ -1577,7 +1587,7 @@ function judge2(){
 function finishVisit2(){
   const W=S.day2.wen; W.r2=judge2(); tick(COST.treat);
   talk([{who:'doc',t:DAY.leave2(W,W.r2)},{who:'pat',face:CASE.faces.talk,t:'好，謝謝醫師。'}],()=>{
-    W.done=true; W.time=S.day2.clock-W.start; S.visit=1; NEED=NEED1; resetAvoid(); S.fire=false; S.btStart=null;
+    W.done=true; W.time=S.day2.clock-W.start; S.visit=1; NEED=NEED1; resetAvoid(); S.fire=false; S.btStart=null; revTabs(CASE.repTabs); $('#imgMini').classList.add('off');
     const p=$('#pat'); p.className='fig leave'; const d0=S.day2; setTimeout(()=>{ if(S.day2!==d0) return; p.className='fig'; endPatient(); },1600); });
 }
 
@@ -1644,7 +1654,7 @@ function dayReviewHTML(){
 /* 字樣可由病例檔 URG.L 改掉；不急的「報告判讀型」（CASE.consult）先給看報告，檢查可以連到影像（exams 的 look）。 */
 const UL=()=>Object.assign({tag:'加掛',ex:'檢查',tri:'處置',triBtn:'決定怎麼處理',back:'再查一下',ref:'轉診單',refTitle:'轉診單（給眼科醫師）',to:'轉往',go:'怎麼去',goWord:'怎麼去',
   find:'寫進轉診單的發現（只能寫你查到的）',ord:'出門前交代病人和家屬',send:'轉診單寫好，送他出門',fadeOk:'當 天 下 午',fadeNo:'三 天 後',img:'眼科把影像也附來了。',imgBtn:'看眼科附來的影像',
-  sEx:'現場檢查',sRef:'轉診單與交代',noRef:'沒有當天轉，也沒有完整的轉診單。應該寫：',sLet:'眼科回信與影像',sT:'體質與病機',bjH:['四要素','答案','為什麼'],dxH:['','內容','說明'],noSee:'轉診單寫了，人卻沒有馬上到眼科。',dxTip:'初步判斷如果寫上懷疑的眼病，分流會更快。'},URG.L||{});
+  sEx:'現場檢查',sRef:'轉診單與交代',noRef:'沒有當天轉，也沒有完整的轉診單。應該寫：',imgNo:'眼科後來把影像附來了。',sLet:'眼科回信與影像',sT:'體質與病機',bjH:['四要素','答案','為什麼'],dxH:['','內容','說明'],noSee:'轉診單寫了，人卻沒有馬上到眼科。',dxTip:'初步判斷如果寫上懷疑的眼病，分流會更快。'},URG.L||{});
 function urgHud(){ const U=S.urg;
   $('#hud').innerHTML=`<span class="dayhud"><b>${hm(U.t)}</b>${UL().tag}</span><span class="${U.ex.length?'ok':''}">${UL().ex} ${U.ex.length} 項</span><span class="${U.tri!==null?'ok':''}">${UL().tri}</span><span class="${U.ref?'ok':''}">${UL().ref}</span>`; }
 function startUrgent(){
@@ -1673,7 +1683,7 @@ function urgTri(){
   $('#acts [data-back]').onclick=e=>{ e.stopPropagation(); urgActs(); };
 }
 function urgRef(){
-  const U=S.urg, found=URG.exams.filter(x=>U.ex.includes(x.k)), F=URG.ref;
+  const U=S.urg, found=URG.exams.filter(x=>U.ex.includes(x.k)&&!x.noRef), F=URG.ref;
   const rad=(n,a)=>((F.order||{})[n]||a.map((_,k)=>k)).map(i=>{ const t=a[i]; return `<label><input type="radio" name="${n}" value="${i}"> ${t}</label>`; }).join('');
   const T=UL(); $('#dayTitle').textContent=T.refTitle;
   $('#dayBody').innerHTML=`<div class="slip refform">
@@ -1702,7 +1712,7 @@ function urgLeave(){
   setTimeout(()=>{ if(S.urg!==U) return; $('#fade').textContent=urgOk()?UL().fadeOk:UL().fadeNo; $('#fade').classList.add('show');
     setTimeout(()=>{ if(S.urg!==U) return; p.className='fig'; $('#fade').classList.remove('show'); S.phase='done';
       talk([{who:'sys',t:urgLetter()},{who:'sys',t:'師父在病歷室等你。'}],()=>{ if(CASE.noFig){ $('#line').innerHTML='這位病人看完了。'; $('#acts').innerHTML='<button class="go" id="uRev">到病歷室聽師父講評</button>'; $('#acts').hidden=false; $('#uRev').onclick=urgReview; return; }
-        $('#line').innerHTML=UL().img;
+        $('#line').innerHTML=!urgOk()&&URG.L&&URG.L.imgNo||UL().img;
         $('#imgMini').classList.remove('off'); $('#imgMini span').textContent='影像 '+CASE.repTabs.length+' 份'; REPORT_READY.then(()=>drawFundus($('#miniFundus'),{...CASES[CASE.rep].fu,eye:'OD',seed:21}));
         $('#acts').innerHTML='<button id="uImg">'+UL().imgBtn+'</button><button class="go" id="uRev">到病歷室聽師父講評</button>'; $('#acts').hidden=false;
         $('#uImg').onclick=openImg; $('#uRev').onclick=urgReview; }); },1800); },2000);
@@ -1710,9 +1720,10 @@ function urgLeave(){
 function urgScore(){
   const U=S.urg, o=URG.tri[U.tri], keys=URG.exams.filter(x=>x.key), r=U.ref; let p=U.ex.filter(k=>keys.some(x=>x.k===k)).length/keys.length*25+(o.ok?33:o.slow?12:0);
   p-=U.ex.filter(k=>URG.exams.find(x=>x.k===k).waste).length*4;
+  p-=o.over||0;   // 太急：方向對，但動用了用不到的資源，扣一點分
   if(r){ p+=(r.to===0?7:0)+(r.go===0?7:0)+(r.dx===0?6:0)+r.find.filter(k=>keys.some(x=>x.k===k)).length/keys.length*10;
     const M=URG.orders.filter(x=>x.must), G=URG.orders.filter(x=>x.good); p+=r.ord.filter(k=>M.some(x=>x.k===k)).length/M.length*8+r.ord.filter(k=>G.some(x=>x.k===k)).length/Math.max(1,G.length)*4;
-    if(r.ord.some(k=>URG.orders.find(x=>x.k===k).fatal)) p-=30; }
+    if(r.ord.some(k=>URG.orders.find(x=>x.k===k).fatal)) p-=30; p-=r.ord.filter(k=>URG.orders.find(x=>x.k===k).bad).length*6; }
   return Math.max(0,Math.min(100,Math.round(p)));
 }
 function urgReview(){
@@ -1720,12 +1731,12 @@ function urgReview(){
   const sec=(t,b)=>`<div class="sec"><h3>${CN[n++]}、${t}</h3>${b}</div>`, li=(c,t)=>`<li class="${c}">${t}</li>`, tb=(h,a)=>`<table class="cmp"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${a.map(q=>`<tr><th>${q[0]}</th>${q.slice(1).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
   const waste=URG.exams.filter(x=>x.waste&&got(x.k)), miss=URG.exams.filter(x=>x.key&&!got(x.k));
   let h=sec(TL.sEx,`<ul>${URG.exams.filter(x=>got(x.k)).map(x=>li(x.key?'ok-t':'',`${x.b}：${x.t}`)).join('')}</ul>${miss.length?`<p class="no-t">漏了關鍵的：${miss.map(x=>x.b).join('、')}</p>`:'<p class="ok-t">關鍵的檢查都做了。</p>'}${waste.map(x=>`<p class="no-t">${x.b}花了 ${x.min||COST.exam} 分鐘。${x.why||''}</p>`).join('')}`);
-  h+=sec('處置',`<p class="${o.ok?'ok-t':'no-t'}">你選：${o.t}</p><p>${o.fb}</p>${o.ok?'':`<p>應該是：${URG.tri.find(x=>x.ok).t}。${URG.tri.find(x=>x.ok).fb}</p>`}`);
+  h+=sec('處置',`<p class="${o.over?'':o.ok?'ok-t':'no-t'}">你選：${o.t}${o.over?`（太急了一點，扣 ${o.over} 分）`:''}</p><p>${o.fb}</p>${o.ok&&!o.over?'':`<p>${o.over?'這樣就夠了':'應該是'}：${URG.tri.find(x=>x.ok&&!x.over).t}。${URG.tri.find(x=>x.ok&&!x.over).fb}</p>`}`);
   const okO=r?URG.orders.filter(x=>r.ord.includes(x.k)):[];
   h+=sec(TL.sRef,r?`<ul>${li(r.to===0?'ok-t':'no-t',TL.to+'：'+URG.ref.to[r.to])}${li(r.go===0?'ok-t':'no-t',TL.go+'：'+URG.ref.go[r.go])}${li(r.dx===0?'ok-t':'no-t','初步判斷：'+URG.ref.dx[r.dx]+(r.dx?`，應為「${URG.ref.dx[0]}」`:''))}
-    ${okO.map(x=>li(x.fatal?'no-t':'ok-t',x.t+(x.why?'：'+x.why:''))).join('')}${URG.orders.filter(x=>x.must&&!r.ord.includes(x.k)).map(x=>li('no-t','沒交代：'+x.t)).join('')}</ul>`
+    ${okO.map(x=>li(x.fatal||x.bad?'no-t':'ok-t',x.t+(x.why?'：'+x.why:''))).join('')}${URG.orders.filter(x=>x.must&&!r.ord.includes(x.k)).map(x=>li('no-t','沒交代：'+x.t)).join('')}</ul>`
     :`<p class="no-t">${TL.noRef}</p><ul>${li('',TL.to+'：'+URG.ref.to[0])}${li('',TL.go+'：'+URG.ref.go[0])}${li('','初步判斷：'+URG.ref.dx[0])}${URG.orders.filter(x=>x.must).map(x=>li('',x.t)).join('')}</ul>`);
-  h+=sec(TL.sLet,`<div class="letter">${urgLetter()}</div><div id="urgFig" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"></div><p>${URG.repTxt}</p>`);
+  h+=sec(TL.sLet,`<div class="letter">${urgLetter()}</div><div id="urgFig" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"></div>${!urgOk()&&URG.figNo?`<p class="no-t">${URG.figNo}</p>`:''}<p>${URG.repTxt}</p>`);
   h+=sec(TL.sT,`<p>${T.lead}</p>${tb(TL.bjH,T.bj)}${tb(TL.dxH,T.dx)}`);
   if(T.note) h+=sec(T.note[0],`<ul>${T.note[1].map(t=>li('',t)).join('')}</ul>`);
   if(T.rx) h+=sec('眼科處理後的中醫接手（講解用，當天不開）',`<p><b>中藥</b>　${T.rx.join('、')}</p><p><b>針灸</b>　${T.acu.join('、')}</p><ul>${T.why.map(t=>li('',t)).join('')}</ul>${tb(['不適合的藥','會怎樣'],T.avoid)}`);

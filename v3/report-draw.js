@@ -17,14 +17,14 @@ const FG={W:800,H:800,C:{x:400,y:400},RAD:370,M:{x:345,y:408},D:{x:592,y:392},DR
    真實正常眼底與 OCT（公開資料集 CC BY 4.0，見 報告底圖.js）當底圖，病變由程式疊上。
    頁面要先載入 報告底圖.js；底圖解碼是非同步的，畫圖前請等 REPORT_READY。
    opt.base：數字＝指定第幾張底圖；false＝用舊的全程式繪製；不填＝依 seed 挑。 */
-const RB={fundus:[],oct:[],ready:false};
+const RB={fundus:[],oct:[],named:{},ready:false};   // named：指定名稱才會用到的底圖（近視），不進 seed 挑圖
 const REPORT_READY=(async()=>{
   const D=window.REPORT_BASE_DATA; if(!D) return false;
   const load=src=>new Promise(r=>{const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src=src;});
-  for(const f of D.fundus){const im=await load(f.src); if(!im) continue;
+  for(const f of [...D.fundus,...Object.entries(D.named||{}).map(([key,v])=>({...v,key}))]){const im=await load(f.src); if(!im) continue;
     const mk=document.createElement('canvas'); mk.width=FG.W; mk.height=FG.H; const mg=mk.getContext('2d'); mg.drawImage(im,0,0,FG.W,FG.H);
     const md=mg.getImageData(0,0,FG.W,FG.H); for(let i=0;i<md.data.length;i+=4){const on=md.data[i]+md.data[i+1]+md.data[i+2]>45; md.data[i+3]=on?255:0;} mg.putImageData(md,0,0);
-    RB.fundus.push({id:f.id,img:im,disc:f.disc,mask:mk});}
+    const e={id:f.id,img:im,disc:f.disc,mask:mk}; if(f.key) RB.named[f.key]=e; else RB.fundus.push(e);}
   for(const o of D.oct){const im=await load(o.src); if(!im) continue;
     const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const g=c.getContext('2d'); g.drawImage(im,0,0);
     const px=g.getImageData(0,0,c.width,c.height).data, gray=new Uint8Array(c.width*c.height);
@@ -43,7 +43,7 @@ function fbm(seed){ // 平滑雜訊（0..1），讓病變邊緣不規則、內�
   for(let i=0;i<out.length;i++) out[i]/=tot; return NOISE[seed]=out;
 }
 function pickBase(kind,o){
-  if(o.base===false||!RB.ready) return null; const L=RB[kind]; if(!L.length) return null;
+  if(o.base===false||!RB.ready) return null; const L=RB[kind]; if(!L.length) return null; if(kind==='fundus'&&typeof o.base==='string') return RB.named[o.base]||L[0];
   return L[(typeof o.base==='number'?o.base:(o.seed||0))%L.length];
 }
 
@@ -105,6 +105,9 @@ function fundusOnBase(cv,o,b){
   if(o.wan) fundusWan(x,o);
   if(o.pallor) fundusPallor(x,o,b.mask);
   if(o.vh) fundusVitreous(x,o,b.mask);
+  if(o.rrd) fundusRrd(x,o,b.mask);
+  if(o.tear) fundusTear(x,o,b.mask);
+  if(o.gas) fundusGas(x,o,b.mask);
   // 統一顆粒，讓疊上去的病變和照片質感一致
   const id=x.getImageData(0,0,W,H),d=id.data;
   for(let i=0;i<d.length;i+=4){ if(d[i]+d[i+1]+d[i+2]<20) continue; const n=(R()-.5)*7; d[i]+=n; d[i+1]+=n*.8; d[i+2]+=n*.6; }
@@ -320,6 +323,55 @@ function fundusVitreous(x,o,mask){ // 玻璃體混濁：整體模糊變暗，紅
   g.filter='blur(30px)'; g.fillStyle='rgba(38,5,2,.55)'; g.beginPath(); g.ellipse(W*.5,H*.86,W*.36,H*.16,0,0,7); g.fill();
   g.filter='none'; g.globalCompositeOperation='destination-in'; if(o.eye==='OS'){g.translate(W,0); g.scale(-1,1);} g.drawImage(mask,0,0);
   x.save(); x.setTransform(1,0,0,1,0,0); x.fillStyle='#000'; x.fillRect(0,0,W,H); x.drawImage(c,0,0); x.restore();
+}
+/* 第 16 章：剝離、裂孔、雷射、氣泡。座標以右眼為準（左眼自動鏡像） */
+function fundusRrd(x,o,mask){ // 上方視網膜剝離：灰白、不透明、有皺褶，血管彎曲變暗；o.rrd＝{y,sag}（下緣位置）
+  const {W,H}=FG, s=o.rrd, mir=o.eye==='OS', N=fbm(611), K=mask.getContext('2d').getImageData(0,0,W,H).data, id=x.getImageData(0,0,W,H), d=id.data, c=document.createElement('canvas'); c.width=W; c.height=H;
+  const cg=c.getContext('2d'); cg.filter='blur(1.6px)'; cg.drawImage(x.canvas,0,0); const B=cg.getImageData(0,0,W,H).data;
+  const b2=document.createElement('canvas'); b2.width=W; b2.height=H; const bg=b2.getContext('2d'); bg.filter='blur(16px)'; bg.drawImage(x.canvas,0,0); const S=bg.getImageData(0,0,W,H).data;
+  const sm=(a,b)=>Math.sin(a/61+1.3+1.1*Math.sin(b/83))+.7*Math.sin(b/47+2.1+.9*Math.sin(a/71))+.45*Math.sin((a+b)/37+.6);   // 平滑起伏，不用細雜訊
+  const wave=(a,b)=>{ const t=b*1.05+a*.28+26*sm(a,b); return .62*Math.pow(.5+.5*Math.sin(t/19),1.6)-.3+.16*Math.sin(t/8.6+a/70)*(.5+.5*Math.sin(a/90+b/60))+.14*sm(b*1.3,a*.9); };
+  for(let py=0;py<H;py++) for(let q=0;q<W;q++){ const p=(py*W+q)*4, lx=mir?W-1-q:q; if(!K[(py*W+lx)*4+3]) continue;
+    const edge=s.y+s.sag*Math.sin((lx-60)/680*Math.PI)+26*Math.sin(lx/88+.7)+(N[py*W+lx]-.5)*18, k=clamp((edge-py)/44,0,1), m=k*k*(3-2*k);
+    const sh=clamp(1-Math.abs(py-edge-7)/14,0,1)*.2;                               // 下緣一道淡影
+    if(m<=0){ if(sh>0){ d[p]*=1-sh; d[p+1]*=1-sh; d[p+2]*=1-sh; } continue; }
+    const w=wave(lx,py), dx=Math.round(Math.sin(py/23+sm(lx,py))*8*m), dy=Math.round(Math.sin(lx/27+sm(py,lx))*7*m);
+    const sp=(clamp(py+dy,0,H-1)*W+clamp(q+dx,0,W-1))*4, v=clamp((B[sp+1]+5)/(S[sp+1]+5),.42,1.2), vv=v<.95?Math.pow(v,1.15):1;
+    const rg=Math.exp(-(((edge-py-30-10*sm(lx,40))/13)**2))*(.16+.14*Math.sin(lx/52+2)); const L=(.3*S[p]+.59*S[p+1]+.11*S[p+2]), lum=clamp(L*.62+66,58,150)*(1+.52*w+rg)*(.96+.08*N[py*W+lx]);
+    const r=lum*1.24*(.35+.65*vv), g=lum*.93*vv, b=lum*.68*vv, a=m*.86;
+    d[p]=d[p]*(1-a)+r*a; d[p+1]=d[p+1]*(1-a)+g*a; d[p+2]=d[p+2]*(1-a)+b*a; }
+  x.putImageData(id,0,0);
+}
+function fundusTear(x,o,mask){ // 馬蹄形裂孔：瓣連在周邊側，圓弧朝後極部；o.tear＝{x,y,r}；o.laser＝'new' 新鮮光斑、'old' 色素疤
+  const {W,H,M}=FG, t=o.tear, V=rng(1601), N=fbm(77), mk=()=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); if(o.eye==='OS'){ g.translate(W,0); g.scale(-1,1); } return [c,g]; };
+  const ang=Math.atan2(M.y-t.y,M.x-t.x)-Math.PI/2, put=(g,f)=>{ g.save(); g.translate(t.x,t.y); g.rotate(ang); f(g); g.restore(); };  // +y 朝黃斑
+  const [c,g]=mk(), r=t.r;
+  if(o.laser){ const rows=o.laser==='old'?[1.75,2.25]:[1.7,2.2,2.72];
+    put(g,g=>{ rows.forEach((k,i)=>{ const n=Math.round(k*r*6.283/(r*.62)); for(let j=0;j<n;j++){ const a=j/n*6.283+i*.2+(V()-.5)*.2, rr=r*k*(1+(V()-.5)*.13), px=Math.cos(a)*rr, py=Math.sin(a)*rr*1.12, z=r*(.13+V()*.11); g.globalAlpha=.45+V()*.5; g.filter='blur('+(.8+V()*1.4)+'px)';
+      const G=g.createRadialGradient(px,py,0,px,py,z*1.35);
+      if(o.laser==='old'){ if(V()<.12) continue; const dk=V()<.45; G.addColorStop(0,dk?'rgba(44,28,18,.8)':'rgba(222,180,124,.62)'); G.addColorStop(.45,dk?'rgba(74,42,24,.6)':'rgba(214,168,112,.55)'); G.addColorStop(.75,'rgba(206,158,104,.3)'); G.addColorStop(1,'rgba(214,172,120,0)'); }
+      else { G.addColorStop(0,'rgba(244,234,208,.9)'); G.addColorStop(.6,'rgba(232,214,178,.7)'); G.addColorStop(1,'rgba(222,196,150,0)'); }
+      g.fillStyle=G; g.beginPath(); g.arc(px,py,z*1.35,0,7); g.fill(); } }); }); }
+  if(o.laser!=='old'){
+    put(g,g=>{ g.filter='blur(4px)'; g.fillStyle='rgba(196,176,148,.55)'; g.beginPath(); g.ellipse(0,0,r*1.28,r*1.3,0,0,7); g.fill();   // 裂孔邊緣一圈灰白
+      g.filter='blur(1.4px)'; g.fillStyle='rgb(176,58,28)'; g.beginPath(); g.moveTo(-r*.92,-r*.75); g.bezierCurveTo(-r*1.05,r*.55,-r*.5,r*1.02,0,r); g.bezierCurveTo(r*.55,r*.98,r*1.02,r*.5,r*.9,-r*.75); g.quadraticCurveTo(0,-r*.35,-r*.92,-r*.75); g.fill();
+      g.filter='blur(3px)'; for(let i=0;i<9;i++){ g.strokeStyle=`rgba(${V()<.5?'214,104,52':'128,32,14'},.4)`; g.lineWidth=2+V()*4; g.beginPath(); const a=(V()-.5)*r*1.3,b=(V()-.2)*r; g.moveTo(a-r*.3,b); g.quadraticCurveTo(a,b+(V()-.5)*r*.6,a+r*.3,b+(V()-.5)*r*.3); g.stroke(); }
+      g.filter='blur(3px)'; g.fillStyle='rgba(40,14,6,.5)'; g.beginPath(); g.ellipse(r*.08,-r*.12,r*.5,r*.52,0,0,7); g.fill();            // 瓣的影子
+      g.filter='blur(1.2px)'; const G=g.createLinearGradient(0,-r,0,r*.35); G.addColorStop(0,'rgb(172,150,122)'); G.addColorStop(.7,'rgb(206,186,156)'); G.addColorStop(1,'rgb(226,210,184)'); g.fillStyle=G;
+      g.beginPath(); g.moveTo(-r*.62,-r*.95); g.bezierCurveTo(-r*.55,-r*.2,-r*.34,r*.3,-r*.02,r*.3); g.bezierCurveTo(r*.32,r*.3,r*.5,-r*.2,r*.6,-r*.95); g.closePath(); g.fill(); }); }
+  g.setTransform(1,0,0,1,0,0); g.filter='none'; g.globalCompositeOperation='destination-in'; if(o.eye==='OS'){ g.translate(W,0); g.scale(-1,1); } g.drawImage(mask,0,0);
+  // 用雜訊微調深淺，邊緣才不會像貼上去
+  const id=c.getContext('2d').getImageData(0,0,W,H), d=id.data; for(let i=0;i<W*H;i++){ if(!d[i*4+3]) continue; const f=.86+.3*N[i]; d[i*4]*=f; d[i*4+1]*=f; d[i*4+2]*=f; d[i*4+3]*=.94; }
+  const c2=document.createElement('canvas'); c2.width=W; c2.height=H; c2.getContext('2d').putImageData(id,0,0);
+  x.save(); x.setTransform(1,0,0,1,0,0); x.filter='blur(.7px)'; x.drawImage(c2,0,0); x.restore();
+}
+function fundusGas(x,o,mask){ // 眼內剩下的小氣泡：浮在最上面，下緣一道弧形反光
+  const {W,H}=FG, [cx,cy,r]=o.gas, L=document.createElement('canvas'); L.width=W; L.height=H; const g=L.getContext('2d');
+  g.save(); g.beginPath(); g.arc(cx,cy,r,0,7); g.clip(); g.filter='blur(5px) brightness(.72) saturate(.7)'; g.drawImage(x.canvas,0,0); g.filter='none';
+  const G=g.createRadialGradient(cx,cy,r*.72,cx,cy,r); G.addColorStop(0,'rgba(20,12,8,0)'); G.addColorStop(.8,'rgba(20,10,6,.45)'); G.addColorStop(.93,'rgba(232,222,204,.5)'); G.addColorStop(1,'rgba(30,14,8,.55)'); g.fillStyle=G; g.fillRect(0,0,W,H); g.restore();
+  g.filter='blur(2.5px)'; g.lineCap='round'; g.strokeStyle='rgba(255,250,238,.75)'; g.lineWidth=5; g.beginPath(); g.arc(cx,cy,r*.88,1.05,1.5); g.stroke(); g.filter='none';
+  g.globalCompositeOperation='destination-in'; if(o.eye==='OS'){ g.translate(W,0); g.scale(-1,1); } g.drawImage(mask,0,0);
+  x.save(); x.setTransform(1,0,0,1,0,0); x.filter='blur(1px)'; x.drawImage(L,0,0); x.restore();
 }
 function fundusText(x,o){
   if(o.noText) return; const {W,H}=FG;
@@ -1045,6 +1097,28 @@ const CASES={
     vf:{vfDep:(xn,y,ecc,R)=>ecc<5?17+R()*5:ecc<10?9+R()*5:R(),fovea:12,va:'0.1'},vfOS:{vfDep:(xn,y,ecc,R)=>ecc<5?15+R()*5:ecc<10?7+R()*5:R(),fovea:14,va:'0.15'},
     rn:{od:{cd:.3,rim:'1.45',cup:'0.06'},os:{cd:.3,rim:'1.46',cup:'0.06'}},
     his:{va:'0.1 / 0.15',iop:'14 / 15',note:'示範用'},note:'報告範本。'},
+  rrd:{name:'報告範本 rrd',
+    fu:{cd:.3,base:'myHighR',rrd:{y:262,sag:20},tear:{x:225,y:208,r:27}},fuOS:{cd:.3,base:'myHighL'},
+    oct:{ir:'grayscale(1) brightness(1.05) contrast(1.35)',chThin:.7},octOS:{chThin:.7},vf:{va:'0.9'},vfOS:{va:'1.0'},
+    rn:{od:{cd:.35},os:{cd:.35}},
+    his:{va:'0.9 / 1.0',iop:'11 / 16',note:'示範用'},note:'報告範本。'},
+  tearLaser:{name:'報告範本 tearLaser',
+    fu:{cd:.3,base:'myLowR'},fuOS:{cd:.3,base:'myLowL',tear:{x:205,y:232,r:23},laser:'new'},
+    oct:{},octOS:{},vf:{va:'0.8'},vfOS:{va:'0.8'},
+    rn:{od:{cd:.3},os:{cd:.3}},
+    his:{va:'0.8 / 0.8',iop:'15 / 14',note:'示範用'},note:'報告範本。'},
+  ppvSrf:{name:'報告範本 ppvSrf',
+    fu:{cd:.3},fuOS:{cd:.3,tear:{x:190,y:205,r:27},laser:'old',gas:[400,-32,140],reflex:false},
+    oct:{},octOS:{srf:46,srfW:170,srfSm:true,edema:.06},
+    vf:{va:'1.0'},vfOS:{vfDep:(xn,y,ecc,R)=>(ecc<5?10+R()*2:ecc<10?5+R()*2:y<0?2+R()*3:R()*1.5),fovea:22,va:'0.3'},
+    rn:{od:{cd:.3,rim:'1.44',cup:'0.06'},os:{cd:.3,rim:'1.42',cup:'0.07'}},
+    his:{va:'1.0 / 0.3',iop:'15 / 17',note:'示範用'},note:'報告範本。'},
+  ppvSrf2:{name:'報告範本 ppvSrf2',
+    fu:{cd:.3},fuOS:{cd:.3,tear:{x:190,y:205,r:27},laser:'old',reflex:false},
+    oct:{},octOS:{srf:25,srfW:138,srfSm:true},
+    vf:{va:'1.0'},vfOS:{vfDep:(xn,y,ecc,R)=>(ecc<5?7+R()*2:ecc<10?3+R()*2:y<0?2+R()*2:R()*1.5),fovea:26,va:'0.4'},
+    rn:{od:{cd:.3,rim:'1.44',cup:'0.06'},os:{cd:.3,rim:'1.42',cup:'0.07'}},
+    his:{va:'1.0 / 0.4',iop:'15 / 16',note:'示範用'},note:'報告範本。'},
   wamd:{name:'濕性黃斑部病變',
     fu:{cd:.3,wamd:true,reflex:false},fuOS:{cd:.3,drusen:60},
     oct:{ped:62,srf:30,srfW:150,shrm:true,edema:.3,cyst:5},octOS:{drusenOCT:6},
