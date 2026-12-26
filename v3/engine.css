@@ -110,7 +110,7 @@ button.on{background:var(--celadon);color:#fff;border-color:var(--celadon)}
 .ovl.paper .top button{background:var(--paper);color:var(--ink);border-color:#8d8173}
 .ovl.paper .top button.on{background:var(--celadon);color:#fff;border-color:var(--celadon)}
 .pane{display:grid;grid-template-columns:minmax(300px,1.25fr) minmax(260px,1fr);gap:16px;width:100%;max-width:1120px}
-@media (max-width:760px){.pane{grid-template-columns:1fr}}
+@media (max-width:760px){.pane{grid-template-columns:minmax(0,1fr)}}
 .card{background:#fffaf0;border:1px solid #d8ccb8;border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.7}
 .card h3{margin:0 0 6px;font-size:16px}
 .card .teach{margin-top:8px;padding:8px 10px;background:#eef3f1;border-left:4px solid var(--celadon);font-size:14px}
@@ -337,3 +337,6 @@ body.short #tut .tx i{display:inline;font-size:13px;margin-left:6px}
 body.short #tut button{font-size:13px;padding:2px 8px}
 @media (prefers-reduced-motion:reduce){.tutglow{animation:none!important;box-shadow:0 0 0 4px #e0a52a}}
 .rvd .aid{display:none}
+/* 外眼照片 */
+.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,46%),1fr));gap:10px;width:100%;max-width:900px;margin:6px auto}
+.photos figure{margin:0} .photos img{width:100%;display:block;border-radius:8px} .photos figcaption{font-size:13px;margin-top:4px;line-height:1.5}

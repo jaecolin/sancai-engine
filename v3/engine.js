@@ -1,11 +1,12 @@
 /* 從眼看人．看診引擎（病例內容不在這裡，由課程單元的貼上碼提供） */
 if(typeof CASE==="undefined"){document.body.innerHTML="<p style=\"padding:2em;font-size:18px\">請從線上課程的單元頁面進入。</p>";throw new Error("no case");}
-document.body.insertAdjacentHTML("afterbegin","\n<header>\n  <h1>從眼看人．完整看診試玩</h1>\n  <button id=\"btnCall\"></button>\n  <button id=\"btnReset\">重來</button><button id=\"btnTut\" hidden>打開教學</button>\n  <span class=\"tip\">主角：</span><button id=\"gM\" class=\"on\">男醫師</button><button id=\"gF\">女醫師</button>\n  <label class=\"tip\"><input type=\"checkbox\" id=\"easy\" checked> 入門提示</label>\n</header>\n<p class=\"rotate-tip\">手機橫放，畫面會大一些。</p>\n\n<div class=\"stage\" id=\"stage\">\n  <div class=\"fig\" id=\"pat\"><img id=\"patImg\" src=\"\" alt=\"\" title=\"望神：看病人的神情\"></div>\n  <div class=\"fig\" id=\"doc\"><img id=\"docImg\" src=\"img/doc-m-a.webp\" alt=\"醫師\"></div>\n\n  <svg class=\"desk\" viewBox=\"0 0 1280 238\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n    <defs>\n      <filter id=\"wc\" x=\"-5%\" y=\"-5%\" width=\"110%\" height=\"110%\">\n        <feTurbulence type=\"fractalNoise\" baseFrequency=\".035\" numOctaves=\"3\" seed=\"4\" result=\"n\"/>\n        <feDisplacementMap in=\"SourceGraphic\" in2=\"n\" scale=\"3\"/>\n      </filter>\n      <filter id=\"grain\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".9\" numOctaves=\"2\" seed=\"2\"/><feColorMatrix values=\"0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .18 0\"/><feComposite in2=\"SourceGraphic\" operator=\"in\"/></filter>\n      <linearGradient id=\"top\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#c79c6a\"/><stop offset=\"1\" stop-color=\"#b48756\"/></linearGradient>\n      <linearGradient id=\"front\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8e6740\"/><stop offset=\"1\" stop-color=\"#6c4c2e\"/></linearGradient>\n    </defs>\n    <g filter=\"url(#wc)\">\n      <path d=\"M20 8 L1260 8 L1280 46 L0 46 Z\" fill=\"url(#top)\" stroke=\"#5e4429\" stroke-width=\"2\"/>\n      <rect x=\"0\" y=\"46\" width=\"1280\" height=\"192\" fill=\"url(#front)\" stroke=\"#5e4429\" stroke-width=\"2\"/>\n      <path d=\"M0 46 L1280 46\" stroke=\"#e0bf90\" stroke-width=\"3\" opacity=\".6\"/>\n      <rect x=\"0\" y=\"0\" width=\"1280\" height=\"238\" fill=\"#000\" filter=\"url(#grain)\" opacity=\".55\"/>\n      <path d=\"M560 22 L760 22 L770 36 L552 36 Z\" fill=\"#e8e6e1\" stroke=\"#77736b\" stroke-width=\"1.5\"/>\n      <path d=\"M565 26 L757 26 M562 30 L762 30\" stroke=\"#b5b1a8\" stroke-width=\"1\"/>\n      <path d=\"M940 10 L964 10 L961 34 L943 34 Z\" fill=\"#dfe7e3\" stroke=\"#6f7f78\" stroke-width=\"1.5\"/>\n      <rect x=\"250\" y=\"4\" width=\"20\" height=\"28\" rx=\"3\" fill=\"#7a5a3a\" stroke=\"#4d3824\"/>\n      <path d=\"M255 4 L252 -14 M262 4 L265 -16\" stroke=\"#2f2a24\" stroke-width=\"2\"/>\n    </g>\n  </svg>\n\n  <!-- 脈診包 -->\n  <button class=\"prop\" id=\"propPulse\" aria-label=\"脈診包\"><span class=\"lbl\">脈診包</span>\n    <svg viewBox=\"0 0 130 40\" preserveAspectRatio=\"none\">\n      <ellipse cx=\"65\" cy=\"35\" rx=\"62\" ry=\"5\" fill=\"#000\" opacity=\".22\"/>\n      <path d=\"M6 30 Q4 12 20 9 L110 9 Q126 12 124 30 Q122 37 108 37 L22 37 Q8 37 6 30Z\" fill=\"#3e5a8a\" stroke=\"#22365a\" stroke-width=\"2\"/>\n      <path d=\"M14 14 Q65 4 116 14\" fill=\"none\" stroke=\"#6f8fc0\" stroke-width=\"3\" opacity=\".7\"/>\n      <path d=\"M12 31 L118 31\" stroke=\"#a9bfe0\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\" opacity=\".8\"/>\n      <rect x=\"54\" y=\"17\" width=\"22\" height=\"9\" rx=\"2\" fill=\"#c9a25a\" opacity=\".85\"/>\n    </svg>\n  </button>\n  <!-- 筆燈 -->\n  <button class=\"prop\" id=\"propLight\" aria-label=\"筆燈\"><span class=\"lbl\">筆燈</span>\n    <svg viewBox=\"0 0 120 14\" preserveAspectRatio=\"none\">\n      <g transform=\"rotate(-4 60 7)\">\n        <ellipse cx=\"60\" cy=\"12\" rx=\"56\" ry=\"2.4\" fill=\"#000\" opacity=\".25\"/>\n        <rect x=\"8\" y=\"3\" width=\"98\" height=\"7\" rx=\"3.5\" fill=\"#cfd5da\" stroke=\"#6c757d\" stroke-width=\"1\"/>\n        <rect x=\"8\" y=\"3\" width=\"98\" height=\"2.4\" rx=\"1.2\" fill=\"#fff\" opacity=\".7\"/>\n        <rect x=\"96\" y=\"2.4\" width=\"12\" height=\"8.2\" rx=\"2\" fill=\"#8b949c\" stroke=\"#5a6168\" stroke-width=\".8\"/>\n        <circle cx=\"110\" cy=\"6.5\" r=\"2.4\" fill=\"#fff6c8\" stroke=\"#c9b55a\" stroke-width=\".8\"/>\n        <rect x=\"20\" y=\"1\" width=\"34\" height=\"2.2\" rx=\"1\" fill=\"#9aa3aa\"/>\n      </g>\n    </svg>\n  </button>\n\n  <div class=\"mon\" id=\"monF\" title=\"門診系統：病歷、四診紀錄、診斷、開處方\">\n    <div class=\"scr\" id=\"monFscr\"><div class=\"his-mini off\" id=\"hisMini\"><div class=\"bar\">門診系統</div>等待叫號</div></div>\n    <div class=\"stand n\"></div><div class=\"stand b\"></div>\n  </div>\n  <div class=\"mon\" id=\"monV\" title=\"影像報告\">\n    <div class=\"scr\" id=\"monVscr\"><div class=\"img-mini off\" id=\"imgMini\"><canvas id=\"miniFundus\" width=\"800\" height=\"800\"></canvas><span>影像 0 份</span></div></div>\n    <div class=\"stand n\"></div><div class=\"stand b\"></div>\n  </div>\n\n  <div class=\"hud\" id=\"hud\"></div>\n\n  <div class=\"qmenu\" id=\"qmenu\"></div>\n  <div class=\"dlg\" id=\"dlg\"><span class=\"who sys\" id=\"who\">系統</span><span id=\"line\"></span>\n    <div class=\"acts\" id=\"acts\" hidden></div><span class=\"more\" id=\"more\" hidden>點一下繼續 ▸</span></div>\n\n  <div class=\"fade\" id=\"fade\"></div>\n\n  <!-- 門診系統 -->\n  <div class=\"ovl\" id=\"ovlHIS\">\n    <div class=\"top\"><b>門診系統</b><span>｜看診中：<span id=\"caseWho\"></span></span>\n      <button data-his=\"rec\" class=\"on\">病歷</button><button data-his=\"sz\">四診紀錄</button><button data-his=\"bj\">病機板</button><button data-his=\"dx\">診斷</button><button data-his=\"rx\">處方</button>\n      <button class=\"x\" data-close>關閉 ✕</button></div>\n    <div class=\"body\"><div class=\"his\" id=\"hisFull\"></div></div>\n  </div>\n  <!-- 影像報告 -->\n  <div class=\"ovl\" id=\"ovlIMG\">\n    <div class=\"top\">\n      <b>影像報告</b>\n      <button data-tab=\"bs\" hidden>超音波</button><button data-tab=\"fundus\" class=\"on\">眼底攝影</button><button data-tab=\"oct\">黃斑部 OCT</button><button data-tab=\"rnfl\">神經纖維層</button><button data-tab=\"vf\">視野</button>\n      <span style=\"margin-left:10px\">眼別</span><button data-eye=\"OD\" class=\"on\">右 OD</button><button data-eye=\"OS\">左 OS</button>\n      <button class=\"x\" data-close>關閉 ✕</button>\n    </div>\n    <div class=\"body\" id=\"imgBody\"></div>\n  </div>\n  <!-- 脈診 -->\n  <div class=\"ovl paper\" id=\"ovlPulse\">\n    <div class=\"top\"><b>脈診包</b>\n      <button data-pt=\"pulse\" class=\"on\">把脈</button><button data-pt=\"neck\">觸診</button>\n      <button class=\"x\" data-close>關閉 ✕</button></div>\n    <div class=\"body\" id=\"pulseBody\"></div>\n  </div>\n  <!-- 筆燈 -->\n  <div class=\"ovl paper\" id=\"ovlLight\">\n    <div class=\"top\"><b>筆燈</b>\n      <button data-lt=\"tongue\" class=\"on\">看舌頭</button><button data-lt=\"eye\">看眼睛外觀</button>\n      <button class=\"x\" data-close>關閉 ✕</button></div>\n    <div class=\"body\" id=\"lightBody\"></div>\n  </div>\n  <!-- 望神 -->\n  <div class=\"ovl paper\" id=\"ovlShen\">\n    <div class=\"top\"><b>望神</b><button class=\"x\" data-close>關閉 ✕</button></div>\n    <div class=\"body\" id=\"shenBody\"></div>\n  </div>\n  <!-- 治療作戰 -->\n  <div class=\"ovl paper\" id=\"ovlBT\">\n    <div class=\"top\"><b>治療作戰：關卡路徑</b></div>\n    <div class=\"body\" id=\"btBody\"></div>\n  </div>\n  <!-- 師父講評 -->\n  <div class=\"ovl paper\" id=\"ovlReview\">\n    <div class=\"top\"><b>下班後．病歷室：師父講評</b><button id=\"again\">再看一次</button><button class=\"x\" data-close>關閉 ✕</button></div>\n    <div class=\"body\" id=\"reviewBody\"></div>\n  </div>\n</div>\n\n");
+document.body.insertAdjacentHTML("afterbegin","\n<header>\n  <h1>從眼看人．完整看診試玩</h1>\n  <button id=\"btnCall\"></button>\n  <button id=\"btnReset\">重來</button><button id=\"btnTut\" hidden>打開教學</button>\n  <span class=\"tip\">主角：</span><button id=\"gM\" class=\"on\">男醫師</button><button id=\"gF\">女醫師</button>\n  <label class=\"tip\"><input type=\"checkbox\" id=\"easy\" checked> 入門提示</label>\n</header>\n<p class=\"rotate-tip\">手機橫放，畫面會大一些。</p>\n\n<div class=\"stage\" id=\"stage\">\n  <div class=\"fig\" id=\"pat\"><img id=\"patImg\" src=\"\" alt=\"\" title=\"望神：看病人的神情\"></div>\n  <div class=\"fig\" id=\"doc\"><img id=\"docImg\" src=\"img/doc-m-a.webp\" alt=\"醫師\"></div>\n\n  <svg class=\"desk\" viewBox=\"0 0 1280 238\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n    <defs>\n      <filter id=\"wc\" x=\"-5%\" y=\"-5%\" width=\"110%\" height=\"110%\">\n        <feTurbulence type=\"fractalNoise\" baseFrequency=\".035\" numOctaves=\"3\" seed=\"4\" result=\"n\"/>\n        <feDisplacementMap in=\"SourceGraphic\" in2=\"n\" scale=\"3\"/>\n      </filter>\n      <filter id=\"grain\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".9\" numOctaves=\"2\" seed=\"2\"/><feColorMatrix values=\"0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .18 0\"/><feComposite in2=\"SourceGraphic\" operator=\"in\"/></filter>\n      <linearGradient id=\"top\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#c79c6a\"/><stop offset=\"1\" stop-color=\"#b48756\"/></linearGradient>\n      <linearGradient id=\"front\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8e6740\"/><stop offset=\"1\" stop-color=\"#6c4c2e\"/></linearGradient>\n    </defs>\n    <g filter=\"url(#wc)\">\n      <path d=\"M20 8 L1260 8 L1280 46 L0 46 Z\" fill=\"url(#top)\" stroke=\"#5e4429\" stroke-width=\"2\"/>\n      <rect x=\"0\" y=\"46\" width=\"1280\" height=\"192\" fill=\"url(#front)\" stroke=\"#5e4429\" stroke-width=\"2\"/>\n      <path d=\"M0 46 L1280 46\" stroke=\"#e0bf90\" stroke-width=\"3\" opacity=\".6\"/>\n      <rect x=\"0\" y=\"0\" width=\"1280\" height=\"238\" fill=\"#000\" filter=\"url(#grain)\" opacity=\".55\"/>\n      <path d=\"M560 22 L760 22 L770 36 L552 36 Z\" fill=\"#e8e6e1\" stroke=\"#77736b\" stroke-width=\"1.5\"/>\n      <path d=\"M565 26 L757 26 M562 30 L762 30\" stroke=\"#b5b1a8\" stroke-width=\"1\"/>\n      <path d=\"M940 10 L964 10 L961 34 L943 34 Z\" fill=\"#dfe7e3\" stroke=\"#6f7f78\" stroke-width=\"1.5\"/>\n      <rect x=\"250\" y=\"4\" width=\"20\" height=\"28\" rx=\"3\" fill=\"#7a5a3a\" stroke=\"#4d3824\"/>\n      <path d=\"M255 4 L252 -14 M262 4 L265 -16\" stroke=\"#2f2a24\" stroke-width=\"2\"/>\n    </g>\n  </svg>\n\n  <!-- 脈診包 -->\n  <button class=\"prop\" id=\"propPulse\" aria-label=\"脈診包\"><span class=\"lbl\">脈診包</span>\n    <svg viewBox=\"0 0 130 40\" preserveAspectRatio=\"none\">\n      <ellipse cx=\"65\" cy=\"35\" rx=\"62\" ry=\"5\" fill=\"#000\" opacity=\".22\"/>\n      <path d=\"M6 30 Q4 12 20 9 L110 9 Q126 12 124 30 Q122 37 108 37 L22 37 Q8 37 6 30Z\" fill=\"#3e5a8a\" stroke=\"#22365a\" stroke-width=\"2\"/>\n      <path d=\"M14 14 Q65 4 116 14\" fill=\"none\" stroke=\"#6f8fc0\" stroke-width=\"3\" opacity=\".7\"/>\n      <path d=\"M12 31 L118 31\" stroke=\"#a9bfe0\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\" opacity=\".8\"/>\n      <rect x=\"54\" y=\"17\" width=\"22\" height=\"9\" rx=\"2\" fill=\"#c9a25a\" opacity=\".85\"/>\n    </svg>\n  </button>\n  <!-- 筆燈 -->\n  <button class=\"prop\" id=\"propLight\" aria-label=\"筆燈\"><span class=\"lbl\">筆燈</span>\n    <svg viewBox=\"0 0 120 14\" preserveAspectRatio=\"none\">\n      <g transform=\"rotate(-4 60 7)\">\n        <ellipse cx=\"60\" cy=\"12\" rx=\"56\" ry=\"2.4\" fill=\"#000\" opacity=\".25\"/>\n        <rect x=\"8\" y=\"3\" width=\"98\" height=\"7\" rx=\"3.5\" fill=\"#cfd5da\" stroke=\"#6c757d\" stroke-width=\"1\"/>\n        <rect x=\"8\" y=\"3\" width=\"98\" height=\"2.4\" rx=\"1.2\" fill=\"#fff\" opacity=\".7\"/>\n        <rect x=\"96\" y=\"2.4\" width=\"12\" height=\"8.2\" rx=\"2\" fill=\"#8b949c\" stroke=\"#5a6168\" stroke-width=\".8\"/>\n        <circle cx=\"110\" cy=\"6.5\" r=\"2.4\" fill=\"#fff6c8\" stroke=\"#c9b55a\" stroke-width=\".8\"/>\n        <rect x=\"20\" y=\"1\" width=\"34\" height=\"2.2\" rx=\"1\" fill=\"#9aa3aa\"/>\n      </g>\n    </svg>\n  </button>\n\n  <div class=\"mon\" id=\"monF\" title=\"門診系統：病歷、四診紀錄、診斷、開處方\">\n    <div class=\"scr\" id=\"monFscr\"><div class=\"his-mini off\" id=\"hisMini\"><div class=\"bar\">門診系統</div>等待叫號</div></div>\n    <div class=\"stand n\"></div><div class=\"stand b\"></div>\n  </div>\n  <div class=\"mon\" id=\"monV\" title=\"影像報告\">\n    <div class=\"scr\" id=\"monVscr\"><div class=\"img-mini off\" id=\"imgMini\"><canvas id=\"miniFundus\" width=\"800\" height=\"800\"></canvas><span>影像 0 份</span></div></div>\n    <div class=\"stand n\"></div><div class=\"stand b\"></div>\n  </div>\n\n  <div class=\"hud\" id=\"hud\"></div>\n\n  <div class=\"qmenu\" id=\"qmenu\"></div>\n  <div class=\"dlg\" id=\"dlg\"><span class=\"who sys\" id=\"who\">系統</span><span id=\"line\"></span>\n    <div class=\"acts\" id=\"acts\" hidden></div><span class=\"more\" id=\"more\" hidden>點一下繼續 ▸</span></div>\n\n  <div class=\"fade\" id=\"fade\"></div>\n\n  <!-- 門診系統 -->\n  <div class=\"ovl\" id=\"ovlHIS\">\n    <div class=\"top\"><b>門診系統</b><span>｜看診中：<span id=\"caseWho\"></span></span>\n      <button data-his=\"rec\" class=\"on\">病歷</button><button data-his=\"sz\">四診紀錄</button><button data-his=\"bj\">病機板</button><button data-his=\"dx\">診斷</button><button data-his=\"rx\">處方</button>\n      <button class=\"x\" data-close>關閉 ✕</button></div>\n    <div class=\"body\"><div class=\"his\" id=\"hisFull\"></div></div>\n  </div>\n  <!-- 影像報告 -->\n  <div class=\"ovl\" id=\"ovlIMG\">\n    <div class=\"top\">\n      <b>影像報告</b>\n      <button data-tab=\"ext\" hidden>外眼照片</button><button data-tab=\"bs\" hidden>超音波</button><button data-tab=\"fundus\" class=\"on\">眼底攝影</button><button data-tab=\"oct\">黃斑部 OCT</button><button data-tab=\"rnfl\">神經纖維層</button><button data-tab=\"vf\">視野</button>\n      <span id=\"eyeSel\" style=\"margin-left:10px\">眼別</span><button data-eye=\"OD\" class=\"on\">右 OD</button><button data-eye=\"OS\">左 OS</button>\n      <button class=\"x\" data-close>關閉 ✕</button>\n    </div>\n    <div class=\"body\" id=\"imgBody\"></div>\n  </div>\n  <!-- 外眼照片（現場檢查時放大看） -->\n  <div class=\"ovl\" id=\"ovlPhoto\"><div class=\"top\"><b id=\"photoTitle\">外眼照片</b><button class=\"x\" data-close>關閉 ✕</button></div><div class=\"body\" id=\"photoBody\"></div></div>\n  <!-- 脈診 -->\n  <div class=\"ovl paper\" id=\"ovlPulse\">\n    <div class=\"top\"><b>脈診包</b>\n      <button data-pt=\"pulse\" class=\"on\">把脈</button><button data-pt=\"neck\">觸診</button>\n      <button class=\"x\" data-close>關閉 ✕</button></div>\n    <div class=\"body\" id=\"pulseBody\"></div>\n  </div>\n  <!-- 筆燈 -->\n  <div class=\"ovl paper\" id=\"ovlLight\">\n    <div class=\"top\"><b>筆燈</b>\n      <button data-lt=\"tongue\" class=\"on\">看舌頭</button><button data-lt=\"eye\">看眼睛外觀</button>\n      <button class=\"x\" data-close>關閉 ✕</button></div>\n    <div class=\"body\" id=\"lightBody\"></div>\n  </div>\n  <!-- 望神 -->\n  <div class=\"ovl paper\" id=\"ovlShen\">\n    <div class=\"top\"><b>望神</b><button class=\"x\" data-close>關閉 ✕</button></div>\n    <div class=\"body\" id=\"shenBody\"></div>\n  </div>\n  <!-- 治療作戰 -->\n  <div class=\"ovl paper\" id=\"ovlBT\">\n    <div class=\"top\"><b>治療作戰：關卡路徑</b></div>\n    <div class=\"body\" id=\"btBody\"></div>\n  </div>\n  <!-- 師父講評 -->\n  <div class=\"ovl paper\" id=\"ovlReview\">\n    <div class=\"top\"><b>下班後．病歷室：師父講評</b><button id=\"again\">再看一次</button><button class=\"x\" data-close>關閉 ✕</button></div>\n    <div class=\"body\" id=\"reviewBody\"></div>\n  </div>\n</div>\n\n");
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const TUT_MSG='師父有話說，請看畫面最上方。';
 let tutStop=()=>false, tutHeight=()=>0;   // 教學引導.js 會換成真的
 const IMG='img/';
-const OLDIMG='';   // 舊版立繪（素材/立繪/）相對 IMG 的位置；上架版是空字串
+const OLDIMG='';
+const EXTIMG='img/';   // 外眼圖（AI 產生或在電腦上修改，不是真實病人）   // 舊版立繪（素材/立繪/）相對 IMG 的位置；上架版是空字串
 function faceSrc(f){ return IMG+(f[0]==='@'?OLDIMG+f.slice(1):f)+'.webp'; }
 const AVOID_MAX=()=>Object.fromEntries(Object.entries(AVOID).map(([k,a])=>[k,a.max]));
 let AVOID0=null; function resetAvoid(){ Object.entries(AVOID0).forEach(([k,m])=>AVOID[k].max=m); }
@@ -140,12 +141,20 @@ $('#btnReset').onclick=()=>{
   queue=[]; onDone=null; $('#acts').hidden=true; $('#more').hidden=true; NEED=NEED1; resetAvoid(); S.fire=false; $('#patImg').src=faceSrc(CASE.faces.calm);
   $('#who').className='who sys'; $('#who').textContent='系統'; $('#line').textContent='上午門診。按上方「'+CASE.call+'」。'; hud();
 };
+/* 外眼圖：CASE.photo＝[{f:檔名,t:說明}]；回診的新照片放 REV[組].rep.photo */
+const EXT_NOTE='外眼照片是 AI 產生或在電腦上修改的，不是真實病人。';
+function photoFigs(a){ return `<div class="photos">${a.map(p=>`<figure><img src="${EXTIMG+p.f}.webp" alt="${p.t}"><figcaption>${p.t}</figcaption></figure>`).join('')}</div>`; }
+function showPhoto(a,title){ $('#photoTitle').textContent=title||'外眼照片'; $('#photoBody').innerHTML=photoFigs(a)+`<div class="note"><small>${EXT_NOTE}</small></div>`; $('#ovlPhoto').classList.add('show'); }
+/* 右側螢幕的小圖：有外眼照片就放照片，不然畫眼底 */
+function miniPic(k,eye,ph){ const cv=$('#miniFundus'); ph=ph||(CASE.photo&&!k?CASE.photo:null);
+  if(ph){ const im=new Image(); im.onload=()=>{ const w=cv.width=400,h=cv.height=400,s=Math.max(w/im.width,h/im.height); cv.getContext('2d').drawImage(im,(w-im.width*s)/2,(h-im.height*s)/2,im.width*s,im.height*s); }; im.src=EXTIMG+ph[0].f+'.webp'; return; }
+  const c=CASES[k||CASE.rep], os=eye==='OS'; REPORT_READY.then(()=>drawFundus(cv,{...((os&&c.fuOS)||c.fu),eye:eye||'OD',seed:os?34:21})); }
 function lightUp(){
   const c=CASES[CASE.rep];
   $('#hisMini').classList.remove('off');
-  $('#hisMini').innerHTML=`<div class="bar">門診系統．看診中</div>${CASE.mini}<br>視力 ${CASE.vaTxt||c.his.va}<br>眼壓 ${CASE.iopHigh?`<b style="color:#ff9d8f">${c.his.iop}</b>`:CASE.iopTxt||c.his.iop} mmHg`;
+  $('#hisMini').innerHTML=`<div class="bar">門診系統．看診中</div>${CASE.mini}<br>視力 ${CASE.vaTxt||c.his.va}<br>${CASE.iopTxt===''?'':`眼壓 ${CASE.iopHigh?`<b style="color:#ff9d8f">${c.his.iop}</b>`:CASE.iopTxt||c.his.iop} mmHg`}`;
   $('#imgMini').classList.remove('off'); $('#imgMini span').textContent='影像 '+CASE.repTabs.length+' 份';
-  REPORT_READY.then(()=>drawFundus($('#miniFundus'),{...c.fu,eye:'OD',seed:21}));
+  miniPic();
   $('#monFscr').classList.add('glow'); $('#monVscr').classList.add('glow');
 }
 function canAct(){ return S.phase==='free'; }
@@ -165,6 +174,8 @@ function renderImg(){
   const b=$('#imgBody'); b.innerHTML=''; const c=CASES[repKey()], tab=S.imgTab, eye=S.imgEye, rr=revRep();
   if(!rr){ S.reports.add(tab); addRec('報告',REP_NOTE[tab]); }
   const wrap=document.createElement('div'); wrap.style.cssText='display:flex;flex-direction:column;gap:10px;align-items:center';
+  $$('#eyeSel,[data-eye]').forEach(z=>z.hidden=tab==='ext');
+  if(tab==='ext') wrap.innerHTML=photoFigs((rr&&rr.photo)||CASE.photo);
   if(tab==='bs'){ const cv=document.createElement('canvas'), o=c['bs'+(eye==='OD'?'':'OS')]||{}; drawBScan(cv,{...o,eye}); cv.style.width='min(760px,100%)'; wrap.appendChild(cv); }   // 超音波：左眼沒設就是乾淨的玻璃體
   if(tab==='fundus'){ const f=getFundus(); const cv=document.createElement('canvas'); cv.width=800; cv.height=800; cv.getContext('2d').drawImage(f,0,0); cv.style.width='min(560px,100%)'; wrap.appendChild(cv); }
   if(tab==='oct'){ const cv=document.createElement('canvas'); const t=drawOCT(cv,{...caseOpt('oct'),eye,seed:eye==='OD'?7:9},getFundus()); cv.style.width='min(1000px,100%)'; wrap.appendChild(cv);
@@ -176,7 +187,7 @@ function renderImg(){
     h.insertAdjacentHTML('beforeend',`<div class="mark" style="left:${mk[0]}%;top:${mk[1]}%;width:${mk[2]}%;height:${mk[3]}%"></div>`); }
   b.appendChild(wrap);
   const n=document.createElement('div'); n.className='note';
-  n.innerHTML=`<b>${CASE.consult||rr?"這份報告的內容":"這份報告記進四診紀錄"}：</b><br>${rr?rr.note[tab]:REP_NOTE[tab]}<br><br><small>完整判讀重點在講評時由師父說明。病例是虛構的；影像底圖取自公開資料集（CC BY 4.0），病變由程式加上。</small>`;
+  n.innerHTML=`<b>${CASE.consult||rr?"這份報告的內容":"這份報告記進四診紀錄"}：</b><br>${rr?rr.note[tab]:REP_NOTE[tab]}<br><br><small>完整判讀重點在講評時由師父說明。病例是虛構的；${tab==='ext'?EXT_NOTE:'影像底圖取自公開資料集（CC BY 4.0），病變由程式加上。'}</small>`;
   b.appendChild(n); hud();
 }
 $$('[data-tab]').forEach(bt=>bt.onclick=()=>{S.imgTab=bt.dataset.tab; $$('[data-tab]').forEach(z=>z.classList.toggle('on',z===bt)); renderImg();});
@@ -420,14 +431,26 @@ function eyeSVG(){
    <path class="zone" data-ez="lowerMargin" d="M44,127 Q200,238 356,127" fill="none" stroke="#d99f8e" stroke-width="7" stroke-linecap="round"/>
    <ellipse class="zone" data-ez="canthus" cx="${S.eye.side==='OD'?348:52}" cy="128" rx="13" ry="9" fill="#e7a6a0"/>
    <path d="M40,125 Q200,8 360,125" fill="none" stroke="#2b201a" stroke-width="2.2" pointer-events="none"/>
+   ${CASE.eye.draw?`<g pointer-events="none">${CASE.eye.draw(S.eye.side)}</g>`:''}
   </svg>`;
+}
+/* 翻眼瞼：CASE.eye.lid={side:'OD'|'OS'|'both', low:{f,t,rec,clue}, up:{f,t,rec,clue,stop}}。
+   沒有病的那一眼、或沒給圖的，放正常對照圖；stop＝師父攔下，不翻。 */
+const LIDN={low:'下眼瞼',up:'上眼瞼'}, LID_OK='結膜淡粉紅，平滑，看得到細細的血管。';
+function flipLid(k){
+  const E=S.eye, L=CASE.eye.lid, d=L[k], nm=(E.side==='OD'?'右':'左')+LIDN[k], sick=L.side==='both'||L.side===E.side, n={f:'x-norm-'+k,t:'正常的'+LIDN[k]+'（對照）'};
+  if(d.stop&&(sick||d.stopBoth)) { S.lidStop=k; return renderEyeKeep(`<b>翻${LIDN[k]}</b>：<span class="warn">${d.stop}</span>`); }
+  E['lid_'+k]=true;
+  if(!sick||!d.f){ const t=sick&&d.t||'翻開來是正常的：'+LID_OK; addRec('望','翻'+nm+'：'+(sick&&d.rec||'正常')); return renderEyeKeep(`<b>翻${nm}</b>：${t}${photoFigs([n])}`); }
+  addRec('望',d.clue?CLUES[d.clue].t:'翻'+nm+'：'+d.rec,d.clue); hud();
+  renderEyeKeep(`<b>翻${nm}</b>：${d.t}${photoFigs([{f:d.f,t:'這位病人的'+LIDN[k]},n])}<small>${EXT_NOTE}</small>`);
 }
 function renderEye(){
   const E=S.eye, enough=E.zones.size>=3&&E.light;
   $('#lightBody').innerHTML=`<div class="pane">
    <div class="card">
      <div class="row" style="margin-bottom:8px"><button data-es="OD" class="${E.side==='OD'?'on':''}">右眼 OD</button><button data-es="OS" class="${E.side==='OS'?'on':''}">左眼 OS</button>
-       <button id="obl">從顳側斜照（看前房深度）</button></div>
+       <button id="obl">從顳側斜照（看前房深度）</button>${CASE.eye.lid?'<button data-lid="low">翻下眼瞼</button><button data-lid="up">翻上眼瞼</button>':''}</div>
      <div class="view" id="eview">${eyeSVG()}<div class="torch"></div></div>
      <p class="tip">移動滑鼠就是筆燈的光。點眼睛各部位；點瞳孔＝把光照進去。</p>
      <div id="ez" class="fb info" style="display:none"></div>
@@ -452,13 +475,14 @@ function renderEye(){
     const n=$('#eyeCount'); if(n) n.textContent=`已看 ${E.zones.size} 處${E.light?'，做過對光反應':''}${E.oblique?'，看過前房':''}。`;
     if(E.zones.size>=3&&E.light&&!$('[data-wh]')) setTimeout(()=>renderEyeKeep(t),k==='pupil'?1700:0);
   }));
+  $$('#lightBody [data-lid]').forEach(b=>b.onclick=()=>flipLid(b.dataset.lid));
   $('#obl').onclick=()=>{ E.oblique=true; const o=$('#ez'); o.style.display='block';
     v.style.setProperty('--x',E.side==='OD'?'88%':'12%'); v.style.setProperty('--y','50%');
     o.innerHTML='<b>斜照法</b>：'+CASE.eye.oblique+'<div class="teach">如果鼻側有一大半在陰影裡，前房偏淺，隅角可能窄，要想到隅角閉鎖的風險，請眼科做隅角檢查。</div><span class="draft aid">（AI草稿）</span>';
     addRec('望',CASE.eye.obliqueRec,null,true); };
   $$('#lightBody [data-wh]').forEach(b=>b.onclick=()=>{E.wheel=b.dataset.wh; renderEye(); hud();});
 }
-function renderEyeKeep(html){ renderEye(); const o=$('#ez'); o.style.display='block'; o.innerHTML=html; }
+function renderEyeKeep(html){ renderEye(); const o=$('#ez'); o.style.display='block'; o.innerHTML=html; if(html.includes('<img')) setTimeout(()=>o.scrollIntoView({block:'nearest'}),60); }
 
 /* =================== 門診系統 =================== */
 function openHIS(){ if($('#hisMini').classList.contains('off')) return; $('#ovlHIS').classList.add('show'); $('#monFscr').classList.remove('glow'); renderHIS(); }
@@ -765,6 +789,22 @@ DRUGS.push(
   F_('wwxd','五味消毒飲',5,'清熱','寒',-1.6,['心','肝'],{清熱:3},'金銀花、野菊花、蒲公英、紫花地丁、天葵子'),
   F_('xfhm','仙方活命飲',5,'清熱','涼',-.6,['肝','胃'],{清熱:2,活血:1.5},'金銀花、白芷、貝母、防風、赤芍、當歸尾、甘草、皂角刺、穿山甲（多以替代品）、天花粉、乳香、沒藥、陳皮'),
   F_('glxd','甘露消毒丹',5,'清熱','涼',-.8,['脾','胃','肝'],{清熱:2,利水:1.5,化痰:1},'滑石、茵陳、黃芩、石菖蒲、川貝母、木通、藿香、連翹、白蔻仁、薄荷、射干'),
+  F_('xfs','消風散',5,'解表','偏涼',-.4,['肺','胃','脾'],{解表:2,清熱:1.5,利水:.5,養血:.5},'荊芥、防風、牛蒡子、蟬蛻、蒼朮、苦參、石膏、知母、當歸、胡麻仁、生地黃、木通、甘草'),
+  F_('chqg','柴胡清肝湯',5,'清熱','涼',-.8,['肝','膽'],{清熱:2,疏肝:1,養血:1},'柴胡、黃芩、黃連、黃柏、梔子、連翹、當歸、川芎、芍藥、生地黃、桔梗、牛蒡子、天花粉、薄荷、甘草'),
+  F_('jjlq','荊芥連翹湯',5,'清熱','涼',-.7,['肺','胃'],{清熱:2,解表:1.5,養血:.8},'荊芥、連翹、防風、當歸、川芎、芍藥、柴胡、枳殼、黃芩、梔子、白芷、桔梗、甘草'),
+  F_('tlxd','托裏消毒飲',5,'補氣','平',.2,['脾','胃'],{補氣:2,清熱:1,養血:1},'人參、黃耆、當歸、川芎、芍藥、白朮、茯苓、金銀花、白芷、桔梗、皂角刺、甘草'),
+  F_('wqy','溫清飲',5,'清熱','涼',-1,['肝','心'],{清熱:2,養血:2,滋膩:.6},'黃連解毒湯合四物湯'),
+  F_('shxx','三黃瀉心湯',4,'清熱','寒',-2,['心','胃','大腸'],{清熱:3.5,止血:.5},'大黃、黃連、黃芩'),
+  F_('dcs','導赤散',4,'清熱','涼',-.8,['心','小腸'],{清熱:1.5,利水:1.5},'生地黃、木通、淡竹葉、甘草'),
+  F_('ycwl','茵陳五苓散',5,'利水','平偏涼',-.2,['脾','膀胱'],{利水:2.5,清熱:.8,健脾:.5},'五苓散加茵陳'),
+  F_('wlt','胃苓湯',5,'利水','偏溫',.5,['脾','胃'],{利水:2,和胃:1.5,化痰:1},'平胃散合五苓散'),
+  F_('bhw','保和丸',5,'化痰','平',.1,['脾','胃'],{和胃:2.5,化痰:1,行氣:.5},'山楂、神麴、半夏、茯苓、陳皮、萊菔子、連翹'),
+  F_('xjz','小建中湯',6,'補氣','溫',.8,['脾','胃'],{溫陽:1.5,補氣:1,和胃:1,舒筋:.8},'桂枝、芍藥、甘草、生薑、大棗、飴糖'),
+  F_('fzlz','附子理中湯',5,'溫裡','溫',1.6,['脾','胃','腎'],{溫陽:3,健脾:2,補氣:1.5},'附子、人參、白朮、乾薑、甘草'),
+  F_('mwdh','麥味地黃丸',6,'滋陰補腎','平偏涼',-.3,['肺','腎'],{滋陰:3,滋膩:1.8},'六味地黃丸加麥門冬、五味子'),
+  F_('jssq','濟生腎氣丸',6,'滋陰補腎','溫',1,['腎'],{溫陽:2,利水:1.5,滋陰:1.2,滋膩:1.3},'金匱腎氣丸加川牛膝、車前子'),
+  F_('gts','鈎藤散',5,'平肝明目','平偏涼',-.4,['肝'],{平肝:2.5,清熱:.8,化痰:.8,明目:.5},'鉤藤、菊花、石膏、人參、麥門冬、茯苓、半夏、陳皮、防風、甘草'),
+  F_('dgyz','當歸飲子',5,'養血','平',.2,['肝'],{養血:2,解表:1.2,補氣:.5,滋膩:.6},'當歸、芍藥、川芎、生地黃、防風、荊芥、刺蒺藜、何首烏、黃耆、甘草'),
   F_('mxgs','麻杏甘石湯',5,'清熱','涼',-.8,['肺'],{清熱:2,解表:1.5},'麻黃、杏仁、甘草、石膏'),
   // 化痰
   F_('hlwd','黃連溫膽湯',5,'化痰','偏涼',-.6,['膽','胃'],{化痰:2.5,清熱:1.5,安神:.5,和胃:1},'溫膽湯加黃連'),
@@ -862,6 +902,7 @@ DRUGS.push(
 );
 Object.assign(ZY,{
   xgmm:'ㄒㄍㄇㄇㄙ',byty:'ㄅㄩㄊㄧㄙ',zsmm:'ㄗㄕㄇㄇㄊ',yqcm:'ㄧㄑㄘㄇㄊ',dzw:'ㄉㄓㄨ',bgt:'ㄅㄍㄊ',ljgt:'ㄌㄐㄍㄊㄊ',txyf:'ㄊㄒㄧㄈ',
+  xfs:'ㄒㄈㄙ',chqg:'ㄔㄏㄑㄍㄊ',jjlq:'ㄐㄐㄌㄑㄊ',tlxd:'ㄊㄌㄒㄉㄧ',wqy:'ㄨㄑㄧ',shxx:'ㄙㄏㄒㄒㄊ',dcs:'ㄉㄔㄙ',ycwl:'ㄧㄔㄨㄌㄙ',wlt:'ㄨㄌㄊ',bhw:'ㄅㄏㄨ',xjz:'ㄒㄐㄓㄊ',fzlz:'ㄈㄗㄌㄓㄊ',mwdh:'ㄇㄨㄉㄏㄨ',jssq:'ㄐㄕㄕㄑㄨ',gts:'ㄍㄊㄙ',dgyz:'ㄉㄍㄧㄗ',
   gxzy:'ㄍㄒㄓㄩㄊ',gzfl:'ㄍㄓㄈㄌㄨ',sxs:'ㄕㄒㄙ',sqtw:'ㄕㄆㄏㄊ',nxdh:'ㄋㄒㄊ',xjyz:'ㄒㄐㄧㄗ',fjhq:'ㄈㄐㄏㄑㄊ',wpy:'ㄨㄆㄧ',srt:'ㄙㄖㄊ',
   xbs:'ㄒㄅㄙ',qws:'ㄑㄨㄙ',lgs:'ㄌㄍㄙ',pjxd:'ㄆㄐㄒㄉㄧ',wwxd:'ㄨㄨㄒㄉㄧ',xfhm:'ㄒㄈㄏㄇㄧ',glxd:'ㄍㄌㄒㄉㄉ',mxgs:'ㄇㄒㄍㄕㄊ',
   hlwd:'ㄏㄌㄨㄉㄊ',dtt:'ㄉㄊㄊ',hxzq:'ㄏㄒㄓㄑㄙ',bxxx:'ㄅㄒㄒㄒㄊ',hlej:['ㄏㄌㄜㄐㄊ','ㄏㄌㄚㄐㄊ'],bzyx:'ㄅㄗㄧㄒㄨ',
@@ -882,9 +923,17 @@ const DAQIAN={'1':'ㄅ','q':'ㄆ','a':'ㄇ','z':'ㄈ','2':'ㄉ','w':'ㄊ','s':'�
 function zyNorm(v){ return [...v].map(c=>{ const l=c.toLowerCase(); return l in DAQIAN?DAQIAN[l]:c==='一'?'ㄧ':c; }).join('').replace(/[\sˇˋˊ˙]/g,''); }
 const isZY=q=>/^[\u3105-\u3129]+$/.test(q);
 let cabCat='全部', cabQ='', cabHi=0;
+/* 藥櫃只放查得到根據的方（佑彥 2026-12-26）：下面這些不在衛福部基準方 200 方名單，健保署「中藥複方」品項表（115.12.01 版）也查不到，先收起來。
+   定義保留，因為已上線的病例還在用；載入的病例自己的示範處方與提示有提到的，才會出現在那一案的藥櫃。確認有藥證就從這裡刪掉。 */
+const NOLIC=new Set('新製柴連湯 鎮肝熄風湯 明目地黃丸 石斛夜光丸 撥雲退翳散 補肝湯 羚角鉤藤湯 失笑散 生蒲黃湯 寧血湯 黃連溫膽湯 滌痰湯 二至丸 增液湯'.split(' '));
+let cabKeep=null;
+function cabShow(d){ if(!NOLIC.has(d.n)) return true;
+  if(!cabKeep){ const t=JSON.stringify([typeof DEMO==='object'?DEMO.rx:'',TIPS,typeof REV==='object'?Object.values(REV).map(c=>[c.demo,c.tipExtra]):''])+String(BT0.tips||'')+JSON.stringify(Object.values(AVOID).map(a=>a.why))+JSON.stringify(ORDERS);
+    cabKeep=new Set([...NOLIC].filter(n=>t.replace(n==='理中湯'?/附子理中湯/g:n==='溫膽湯'?/黃連溫膽湯/g:/$^/,'').includes(n))); }
+  return cabKeep.has(d.n); }
 function cabList(){
   const q=cabQ, zy=isZY(q);
-  let list=DRUGS.filter(d=>(cabCat==='全部'||(cabCat==='複方'?d.f:d.cat===cabCat)));
+  let list=DRUGS.filter(d=>cabShow(d)&&(cabCat==='全部'||(cabCat==='複方'?d.f:d.cat===cabCat)));
   if(q) list=list.filter(d=>zy?d.zy.some(z=>z.startsWith(q)):d.n.includes(q));
   if(q&&zy) list.sort((a,b)=>(b.zy.some(z=>z===q)-a.zy.some(z=>z===q)));
   return list.filter(d=>d.f).concat(list.filter(d=>!d.f));
@@ -1095,12 +1144,13 @@ function hisRX(){
    <div>
      <h4>處方（每日量，分三次飯後服）</h4>${S.visit===2?'<div class="tip" style="margin-bottom:4px">已帶入上次處方。依這次的變化增刪、改劑量。</div>':''}
      <table class="rxt"><tr><th>品項</th><th>每日 g</th><th></th></tr>
-       ${S.rx.items.map((it,i)=>{const d=DRUGS.find(x=>x.k===it.k); return `<tr class="${d.f?'fxrow':''}"><td>${d.n}${d.f?' <span class="tag">複方</span>':''}</td><td><input type="number" min="0.5" max="12" step="0.1" value="${it.dose}" data-dose="${i}"></td><td><button data-del="${i}" style="font-size:12px;padding:1px 8px">刪</button></td></tr>`;}).join('')||'<tr><td colspan="3" class="blank">從左邊藥櫃點藥或輸入注音加入（複方排上面，單味藥依序往下）</td></tr>'}
+       ${S.rx.items.map((it,i)=>{const d=DRUGS.find(x=>x.k===it.k); return `<tr class="${d.f?'fxrow':''}"><td>${d.n}${d.f?' <span class="tag">複方</span>':''}</td><td><input type="number" min="0.2" max="12" step="0.1" value="${it.dose}" data-dose="${i}"></td><td><button data-del="${i}" style="font-size:12px;padding:1px 8px">刪</button></td></tr>`;}).join('')||'<tr><td colspan="3" class="blank">從左邊藥櫃點藥或輸入注音加入（複方排上面，單味藥依序往下）</td></tr>'}
        <tr><th>合計</th><th>${tot.toFixed(1)} g／日</th><th></th></tr></table>
      ${S.rx.acu.size?`<div style="margin:6px 0">針：${ACU.filter(a=>S.rx.acu.has(a.k)).map(a=>a.n).join('、')}</div>`:''}
      <div style="margin:6px 0">天數 <select id="days">${(CASE.days?CASE.days.opt:[7,14]).map(d=>`<option ${S.rx.days===d?'selected':''}>${d}</option>`).join('')}</select> 天</div>
      ${$('#easy').checked?`<h4 style="margin-top:8px">藥力分析 <span class="tag d">入門提示．AI草稿</span></h4>${analysisHTML(analyze())}`:''}
      <div style="margin-top:12px;text-align:right"><button class="btn2 big" id="send">${S.visit===2?'回診處方開好，進入治療作戰':'處方開好，進入治療作戰'}</button></div>
+     ${S.visit===2&&Object.values(REV).some(c=>c.noRx)?'<p class="tip">如果覺得今天不該開方，可以把處方和穴位都拿掉再送出。</p>':''}
      <p id="sendMsg" class="warn"></p>
    </div></div>`;
 }
@@ -1147,7 +1197,7 @@ function bindHIS(){
   $$('#hisFull [data-cat]').forEach(b=>b.onclick=()=>{ cabCat=b.dataset.cat; renderHIS(); });
   bindCabQ(); bindCab();
   $$('#hisFull [data-del]').forEach(b=>b.onclick=()=>{ S.rx.items.splice(+b.dataset.del,1); renderHIS(); });
-  $$('#hisFull [data-dose]').forEach(inp=>inp.onchange=()=>{ S.rx.items[+inp.dataset.dose].dose=Math.max(.5,+inp.value||.5); renderHIS(); });
+  $$('#hisFull [data-dose]').forEach(inp=>inp.onchange=()=>{ S.rx.items[+inp.dataset.dose].dose=Math.max(.2,+inp.value||.5); renderHIS(); });
   bindAcuQ(); bindAcu(); $$('#hisFull [data-af]').forEach(b=>b.onclick=()=>{ acuF=b.dataset.af; renderHIS(); });
   $$('#hisFull [data-ord]').forEach(c=>c.onchange=()=>{ c.checked?S.rx.orders.add(c.dataset.ord):S.rx.orders.delete(c.dataset.ord); });
   const d=$('#days'); if(d) d.onchange=()=>{ S.rx.days=+d.value; };
@@ -1313,7 +1363,7 @@ function chartRows(R){
   const tips=Object.keys(NEED).filter(k=>(A.cov[k]||0)<.6).map(k=>TIPS[k]), flags=A.flags.map(k=>AVOID[k].why);
   rows.push({n:'處方',st:flags.length||R.pen?'no':A.score>=.7?'ok':A.score>=.4?'half':'no',
     mine:`<p>${S.rx.items.map(i=>DRUGS.find(d=>d.k===i.k).n+' '+i.dose+'g').join('、')||'（沒開藥）'}</p><p>針：${[...S.rx.acu].map(k=>ACU.find(a=>a.k===k).n).join('、')||'（無）'}</p><p class="tip">病機吻合度 ${Math.round(A.score*100)}%</p>`,
-    demo:`<p>${DEMO.rx.join('、')}（${CASE.days?CASE.days.def:7} 天）</p><p>針：${DEMO.acu.join('、')}</p><p class="tip">${DEMO.rxNote}</p>`,
+    demo:`<p>${DEMO.rx.join('、')}（${CASE.days?CASE.days.def:7} 天）</p><p>針：${DEMO.acu.join('、')||'（不扎針）'}</p><p class="tip">${DEMO.rxNote}</p>`,
     say:(R.pen?R.pen.t:'')+(flags[0]||(R.pen?'':tips[0]||CASE.rv.rxOk))});
   const order=B.played.map(id=>B.units.find(u=>u.id===id).n);
   rows.push({n:'治療作戰',st:R.out==='best'?'ok':R.out==='mid'?'half':'no',
@@ -1501,22 +1551,24 @@ function startWen(){
   S.btStart={yu:Math.min(3,e.yu+(BT0.yu-e.yu)*back),nodes:e.nodes.map(n=>{ const b0=BT0.nodes.find(x=>x.k===n.k);
     return {...n,jam:false,du:Math.max(0,n.du+(b0.du-n.du)*back),xu:Math.max(0,n.xu+(b0.xu-n.xu)*back)}; })};
   if(C.start) S.btStart=C.start(S.btStart);   // 病例檔可改回診作戰的起點（例如治法換了，關卡名稱跟著換）
-  const p=$('#pat'); $('#patImg').src=faceSrc(CASE.faces.calm); p.className='fig walk'; hud();
-  talk([{who:'sys',t:`護理師：「${CASE.alt}，回診。」`}]); $('#more').hidden=true;
+  // o.absent＝病人今天沒有來（家人打電話來）；C.noRx＝今天不該開方，處方可以空著送出
+  const p=$('#pat'); $('#patImg').src=faceSrc(CASE.faces.calm); p.className=o.absent?'fig':'fig walk'; if(o.absent) S.patName=o.absent; hud();
+  talk([{who:'sys',t:o.absent?`護理師：「${CASE.alt}今天沒有來。電話是${o.absent}打來的。」`:`護理師：「${CASE.alt}，回診。」`}]); $('#more').hidden=true;
   const wait=D.clock;
-  setTimeout(()=>{ if(S.day2!==D) return; p.className='fig seated'; tick(COST.walk);
+  setTimeout(()=>{ if(S.day2!==D) return; if(!o.absent) p.className='fig seated'; tick(COST.walk);
     const L=[];
     if(wait>=10&&DAY.waitLine) L.push({who:'pat',face:CASE.faces.talk,t:DAY.waitLine(D,wait)});
     L.push({who:'pat',face:o.face,t:o.lines[0]},{who:'sys',t:o.lines[1]});
     talk(L,()=>{ wenLight(); wenActs(); }); },2600);
 }
+const wenAway=()=>!!OUT[S.result.out].absent;   // 病人今天沒有來，只能從電話裡問
 function wenLight(){
   const o=OUT[S.result.out];
   $('#hisMini').classList.remove('off');
   $('#hisMini').innerHTML=`<div class="bar">門診系統．回診</div>${DAY.revMini(o)}`;
   $('#monFscr').classList.add('glow');
   const rr=revRep(); if(rr){ $('#imgMini').classList.remove('off'); $('#imgMini span').textContent='新影像 '+rr.tabs.length+' 份'; $('#monVscr').classList.add('glow');
-    REPORT_READY.then(()=>drawFundus($('#miniFundus'),{...((rr.eye==='OS'&&CASES[rr.k].fuOS)||CASES[rr.k].fu),eye:rr.eye||'OD',seed:rr.eye==='OS'?34:21})); }
+    miniPic(rr.k,rr.eye,rr.photo); }
 }
 function revTabs(t){ $$('[data-tab]').forEach(b=>b.hidden=!t.includes(b.dataset.tab)); }
 function openRevImg(){ const rr=revRep(); if(!rr) return; revTabs(rr.tabs); S.imgTab=rr.tabs[0]; S.imgEye=rr.eye||'OD';
@@ -1524,9 +1576,9 @@ function openRevImg(){ const rr=revRep(); if(!rr) return; revTabs(rr.tabs); S.im
 const REV_BUDGET=4;
 function wenActs(msg){
   const W=S.day2.wen, left=REV_BUDGET-W.asked.length, w=$('#who'); w.className='who sys'; w.textContent='系統';
-  $('#line').innerHTML=msg||'回診要看的是「變了什麼」。問幾個關鍵，再看舌把脈，然後到門診系統決定守方還是改方。';
+  $('#line').innerHTML=msg||'回診要看的是「變了什麼」。問幾個關鍵，'+(wenAway()?'':'再看舌把脈，')+'然後到門診系統決定守方還是改方。';
   $('#more').hidden=true;
-  $('#acts').innerHTML=`<button class="go" data-wa="q">問變化（剩 ${left} 題）</button><button data-wa="tongue" ${W.look.includes('tongue')?'disabled':''}>看舌</button><button data-wa="pulse" ${W.look.includes('pulse')?'disabled':''}>把脈</button>${revRep()?'<button data-wa="img">看新的報告</button>':''}<button data-wa="his">門診系統．回診改方</button>`;
+  $('#acts').innerHTML=`<button class="go" data-wa="q">問變化（剩 ${left} 題）</button>${wenAway()?'':`<button data-wa="tongue" ${W.look.includes('tongue')?'disabled':''}>看舌</button><button data-wa="pulse" ${W.look.includes('pulse')?'disabled':''}>把脈</button>`}${revRep()?'<button data-wa="img">看新的報告</button>':''}<button data-wa="his">門診系統．回診改方</button>`;
   $('#acts').hidden=false;
   $$('#acts [data-wa]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const a=b.dataset.wa, C=REV[W.g];
     if(a==='q') return wenQ();
@@ -1555,7 +1607,7 @@ function hisRV(){
       ${DAY.revStatus(o,R)}</div>
     <div><h4>這次回診問到、看到的</h4>
       ${W.asked.length||W.look.length?'<ul class="rec">'+W.asked.map(id=>`<li>${REVQ_BASE.find(q=>q.id===id).q.replace(/？.*$/,'')}：${C.a[id]}</li>`).join('')+
-        W.look.map(k=>`<li>${k==='tongue'?'舌：'+C.tongue:'脈：'+C.pulse}</li>`).join('')+'</ul>':'<span class="blank">還沒問。回到診間問變化、看舌把脈。</span>'}
+        W.look.map(k=>`<li>${k==='tongue'?'舌：'+C.tongue:'脈：'+C.pulse}</li>`).join('')+'</ul>':'<span class="blank">還沒問。回到診間問變化'+(wenAway()?'':'、看舌把脈')+'。</span>'}
       <p class="tip aid">回診問答與舌脈是 AI 草稿。</p></div>
     <div class="dirs"><h4>這次的處置方向</h4>${DIRS.map(([d,s])=>`<label><input type="radio" name="rvdir" value="${d}" ${W.dir===d?'checked':''}> <b>${d}</b>　<span class="blank">${s}</span></label>`).join('')}
       <p class="tip">選好後到「處方」分頁修改。處方已帶入上次的內容，可以直接增刪、改劑量。</p></div>
@@ -1565,9 +1617,11 @@ document.addEventListener('change',e=>{ if(e.target.name==='rvdir'&&S.day2) S.da
 function send2(){
   const W=S.day2.wen;
   if(!W.dir){ $('#sendMsg').textContent='到「回診紀錄」分頁選這次的處置方向（守方、守方加減、改方）。'; return; }
-  if(!S.rx.items.length&&!S.rx.acu.size){ $('#sendMsg').textContent='處方是空的：至少開一味藥或一個穴位。'; return; }
+  if(!S.rx.items.length&&!S.rx.acu.size&&!REV[W.g].noRx){ $('#sendMsg').textContent='處方是空的：至少開一味藥或一個穴位。'; return; }
   if(tutStop('send2')){ $('#sendMsg').textContent=TUT_MSG; return; }
-  tick(COST.rx); $('#ovlHIS').classList.remove('show'); openBattle();
+  tick(COST.rx); $('#ovlHIS').classList.remove('show');
+  if(!S.rx.items.length&&!S.rx.acu.size){ btFresh(); S.bt.done=true; return finishVisit2(); } // 今天不開方：沒有作戰
+  openBattle();
 }
 function offending(rx,R){ // 上次誤治的那幾味（還留在處方裡就算沒改到）
   return rx.items.filter(i=>{ const d=DRUGS.find(x=>x.k===i.k), e=d.e; return (R.up&&(e.升提||0)>=1)||(R.greasy&&(e.滋膩||0)>=1)||(R.cold&&(e.清熱||0)>=2); }).map(i=>i.k)
@@ -1586,14 +1640,16 @@ function judge2(){
   R2.removed=[...k1].filter(k=>!k2.has(k)).map(k=>DRUGS.find(d=>d.k===k).n).concat([...S.v1.rx.acu].filter(k=>!S.rx.acu.has(k)).map(k=>'針'+k));
   R2.keptBad=W.g==='wrong'?offending(S.rx,R1).map(k=>(DRUGS.find(d=>d.k===k)||{n:k}).n):[];
   const jam=B.nodes.some(n=>n.jam);
+  if(C.noRx){ const e=!S.rx.items.length&&!S.rx.acu.size; A.score=e?1:0; R2.mustCov=[]; R2.noRxOk=e; }
   R2.out=DAY.judge2Out(R2,B,A,jam,W);
   return R2;
 }
+const C_empty=()=>!S.rx.items.length&&!S.rx.acu.size;
 function finishVisit2(){
-  const W=S.day2.wen; W.r2=judge2(); tick(COST.treat);
+  const W=S.day2.wen; W.r2=judge2(); if(!C_empty()) tick(COST.treat);
   talk([{who:'doc',t:DAY.leave2(W,W.r2)},{who:'pat',face:CASE.faces.talk,t:'好，謝謝醫師。'}],()=>{
     W.done=true; W.time=S.day2.clock-W.start; S.visit=1; NEED=NEED1; resetAvoid(); S.fire=false; S.btStart=null; revTabs(CASE.repTabs); $('#imgMini').classList.add('off');
-    const p=$('#pat'); p.className='fig leave'; const d0=S.day2; setTimeout(()=>{ if(S.day2!==d0) return; p.className='fig'; endPatient(); },1600); });
+    const p=$('#pat'); p.className=OUT[S.result.out].absent?'fig':'fig leave'; const d0=S.day2; setTimeout(()=>{ if(S.day2!==d0) return; p.className='fig'; endPatient(); },1600); });
 }
 
 /* =================== 下班：回信、講評 =================== */
@@ -1612,7 +1668,7 @@ function dayScore(){
   const D=S.day2, R2=D.wen.r2; let p=0;
   if(DAY.urgent){ p+=D.order[0]===DAY.urgent?10:0; const w=urgentWait(); p-=w>=15?15:w>=8?6:0; }   // 急症先看；在候診室等太久扣分
   DAY.rows.forEach(r=>{ if(r.k!=='self'&&DAY.extra[r.k].score) p+=DAY.extra[r.k].score(); });
-  p+=R2.dirOk*10+R2.keyQ.length*3+(R2.look?3:0)+R2.A.score*20+({best:12,mid:5,low:0,bad:-8,stop:-25}[R2.out]);
+  p+=R2.dirOk*10+R2.keyQ.length*3+(R2.look||wenAway()?3:0)+R2.A.score*20+({best:12,mid:5,low:0,bad:-8,stop:-25}[R2.out]);
   if(!DAY.urgent&&DAY.rows.length===1) p=p*100/54;   // 只有自己一位時換算成百分
   return Math.max(0,Math.min(100,Math.round(p)));
 }
@@ -1632,13 +1688,14 @@ function dayReviewHTML(){
   DAY.rows.forEach(r=>{ if(r.k!=='self'&&DAY.extra[r.k].review) html+=sec(DAY.extra[r.k].reviewTitle,DAY.extra[r.k].review()); });
   html+=sec(`${CASE.alt}回診：守方還是改方`,`
      <p>${CASE.gap?'上次':'上週'}的結果：${{good:'有感',mid:'動了一點',low:'沒變化',wrong:'誤治',stop:DAY.stopName||'安全出問題',...(DAY.groupName||{})}[D.wen.g]}。${C.sum}</p>
-     <p>你問了：${D.wen.asked.map(id=>REVQ_BASE.find(q=>q.id===id).q).join('；')||'（沒問）'}${R2.look?'；也看了舌脈':'；沒有看舌把脈'}</p>
+     <p>你問了：${D.wen.asked.map(id=>REVQ_BASE.find(q=>q.id===id).q).join('；')||'（沒問）'}${wenAway()?'；病人沒有來，看不到舌脈':R2.look?'；也看了舌脈':'；沒有看舌把脈'}</p>
      ${C.key.filter(k=>!D.wen.asked.includes(k)).length?`<p class="no-t">漏問的關鍵：${C.key.filter(k=>!D.wen.asked.includes(k)).map(k=>REVQ_BASE.find(q=>q.id===k).q).join('；')}</p>`:'<p class="ok-t">關鍵的變化都問到了。</p>'}
      <p class="${R2.dirOk>=1?'ok-t':R2.dirOk?'':'no-t'}">處置方向：你選「${R2.dir}」，這次應為「${C.dir}」。</p>
      <table class="cmp"><tr><th></th><th>你的回診處方</th><th>師父的示範</th></tr>
        <tr><th>處方</th><td><p>${mine}</p><p>針：${acu}</p><p class="tip">加：${R2.added.join('、')||'無'}；減：${R2.removed.join('、')||'無'}</p></td>
-           <td class="demo"><p>${C.demo.rx.join('、')}</p><p>針：${C.demo.acu.join('、')}</p><p class="tip">${C.demo.note}</p></td></tr>
-       <tr><th>作戰</th><td>${ord||'（無）'}</td><td class="demo">${DAY.btDemo}</td></tr></table>
+           <td class="demo"><p>${C.demo.rx.join('、')||'今天不開方'}</p><p>針：${C.demo.acu.join('、')||'（不扎針）'}</p><p class="tip">${C.demo.note}</p></td></tr>
+       <tr><th>作戰</th><td>${ord||'（無）'}</td><td class="demo">${C.noRx?'（今天不開方，不用作戰）':DAY.btDemo}</td></tr></table>
+     ${C.noRx?`<p class="${R2.noRxOk?'ok-t':'no-t'}">${R2.noRxOk?'今天沒有開藥，對。':'今天不該開藥、扎針，要先處理安全的事。'}</p>`:''}
      ${R2.keptBad.length?`<p class="no-t">上次誤治的「${R2.keptBad.join('、')}」還留在處方裡。</p>`:''}
      ${A.flags.length?'<ul>'+A.flags.map(k=>`<li class="no-t">${AVOID[k].why}</li>`).join('')+'</ul>':''}
      ${tips.filter(Boolean).length?'<ul>'+tips.filter(Boolean).map(t=>`<li>${t}</li>`).join('')+'</ul>':''}
@@ -1647,7 +1704,7 @@ function dayReviewHTML(){
      <p>師父：${DAY.revTalk}</p>
      <p class="tip"><span class="aid">回診問答、需要量、示範處方與師父的話是 AI 草稿，待佑彥審。</span>病機吻合度 ${Math.round(A.score*100)}%。</p>`);
   const times=DAY.rows.map(r=>`${r.name} ${Math.round(dayP(r.k).time)} 分鐘`).join('、');
-  html+=sec('時間',`<p>${times}（含針灸治療 ${COST.treat} 分鐘）。時間成本是 AI 草稿。</p>`);
+  html+=sec('時間',`<p>${times}${C_empty()?'':`（含針灸治療 ${COST.treat} 分鐘）`}。時間成本是 AI 草稿。</p>`);
   return `<div class="review">
    ${gradeDiv(pts>=75?'甲':pts>=55?'乙':pts>=35?'丙':'丁')}<h2>門診一日．${hm(D.clock)} 下診</h2>
    ${html}
@@ -1668,7 +1725,7 @@ function startUrgent(){
   talk([OPEN[0]]); $('#more').hidden=true;
   setTimeout(()=>{ if(!S.urg) return; p.className='fig seated'; S.urg.t+=COST.walk; hud(); talk(OPEN.slice(1),()=>{ if(CASE.consult) urgImgOn(); urgActs(); }); },2700);
 }
-function urgImgOn(){ $('#imgMini').classList.remove('off'); $('#imgMini span').textContent='影像 '+CASE.repTabs.length+' 份'; REPORT_READY.then(()=>drawFundus($('#miniFundus'),{...CASES[CASE.rep].fu,eye:'OD',seed:21})); }
+function urgImgOn(){ $('#imgMini').classList.remove('off'); $('#imgMini span').textContent='影像 '+CASE.repTabs.length+' 份'; miniPic(); }
 function urgActs(msg){
   const U=S.urg, w=$('#who'); w.className='who sys'; w.textContent='系統';
   $('#line').innerHTML=msg||URG.lead; $('#more').hidden=true;
@@ -1676,6 +1733,7 @@ function urgActs(msg){
   $('#acts').hidden=false; hud();
   $$('#acts [data-ux]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const x=URG.exams.find(y=>y.k===b.dataset.ux); U.ex.push(x.k); U.t+=x.min||COST.exam;
     urgActs(`<b>${x.b}：${x.t}</b><br><span class="blank">已查 ${U.ex.length} 項，這一項花 ${x.min||COST.exam} 分鐘</span>`);
+    if(x.photo) showPhoto(x.photo,x.b);
     if(x.look){ S.imgTab=x.look; S.imgEye='OD'; $$('[data-tab]').forEach(z=>z.classList.toggle('on',z.dataset.tab===x.look)); $$('[data-eye]').forEach(z=>z.classList.toggle('on',z.dataset.eye==='OD')); openImg(); }
     tutStop('exam',x); });
   $('#acts [data-ut]').onclick=e=>{ e.stopPropagation(); if(!tutStop('toTri')) urgTri(); };
@@ -1718,7 +1776,7 @@ function urgLeave(){
     setTimeout(()=>{ if(S.urg!==U) return; p.className='fig'; $('#fade').classList.remove('show'); S.phase='done';
       talk([{who:'sys',t:urgLetter()},{who:'sys',t:'師父在病歷室等你。'}],()=>{ if(CASE.noFig){ $('#line').innerHTML='這位病人看完了。'; $('#acts').innerHTML='<button class="go" id="uRev">到病歷室聽師父講評</button>'; $('#acts').hidden=false; $('#uRev').onclick=urgReview; return; }
         $('#line').innerHTML=!urgOk()&&URG.L&&URG.L.imgNo||UL().img;
-        $('#imgMini').classList.remove('off'); $('#imgMini span').textContent='影像 '+CASE.repTabs.length+' 份'; REPORT_READY.then(()=>drawFundus($('#miniFundus'),{...CASES[CASE.rep].fu,eye:'OD',seed:21}));
+        $('#imgMini').classList.remove('off'); $('#imgMini span').textContent='影像 '+CASE.repTabs.length+' 份'; miniPic();
         $('#acts').innerHTML='<button id="uImg">'+UL().imgBtn+'</button><button class="go" id="uRev">到病歷室聽師父講評</button>'; $('#acts').hidden=false;
         $('#uImg').onclick=openImg; $('#uRev').onclick=urgReview; }); },1800); },2000);
 }
@@ -1747,7 +1805,8 @@ function urgReview(){
   if(T.rx) h+=sec('眼科處理後的中醫接手（講解用，當天不開）',`<p><b>中藥</b>　${T.rx.join('、')}</p><p><b>針灸</b>　${T.acu.join('、')}</p><ul>${T.why.map(t=>li('',t)).join('')}</ul>${tb(['不適合的藥','會怎樣'],T.avoid)}`);
   h+=sec('師父的話',`<ul>${URG.master.map(t=>li('',t)).join('')}</ul>`);
   $('#reviewBody').innerHTML=`<div class="review">${gradeDiv(!o.ok&&!o.slow?'丁':!urgOk()?(pts>=45?'丙':'丁'):pts>=85?'甲':pts>=65?'乙':'丙')}<h2>${urgOk()?URG.hdr.ok:URG.hdr.no}</h2>${h}<p class="tip">${CASE.tutor?'':`總分 ${pts}，`}看診 ${Math.round(U.t)} 分鐘。${CASE.tutor?'':'分數與'}時間規則是遊戲用的設定。</p></div>`;
-  REPORT_READY.then(()=>{ const c=CASES[CASE.rep], box=$('#urgFig'); if(!box||(CASE.noFig&&!URG.figs)) return; const mk=t=>{ const f=document.createElement('figure'), v=document.createElement('canvas'); f.style.margin='0'; v.style.cssText='width:100%;border-radius:6px;background:#fff'; f.append(v); f.insertAdjacentHTML('beforeend',`<figcaption class="tip">${t}</figcaption>`); box.append(f); return v; };
+  if(URG.photos){ $('#urgFig').outerHTML=photoFigs(URG.photos); }
+  else REPORT_READY.then(()=>{ const c=CASES[CASE.rep], box=$('#urgFig'); if(!box||(CASE.noFig&&!URG.figs)) return; const mk=t=>{ const f=document.createElement('figure'), v=document.createElement('canvas'); f.style.margin='0'; v.style.cssText='width:100%;border-radius:6px;background:#fff'; f.append(v); f.insertAdjacentHTML('beforeend',`<figcaption class="tip">${t}</figcaption>`); box.append(f); return v; };
     if(URG.figs){ const bf=document.createElement('canvas'); URG.figs.forEach(g=>{ if(g.ok&&!urgOk()) return; const k=CASES[g.rep||CASE.rep], v=mk(g.t), os=g.eye==='OS', q=(n,sd)=>({...((os&&k[n+'OS'])||k[n]),...(g.o||{}),eye:g.eye,seed:sd});
       if(g.p==='fundus') drawFundus(v,q('fu',os?34:21)); if(g.p==='vf') drawVF(v,q('vf',os?4:3)); if(g.p==='rnfl') drawRNFL(v,k.rn.od,k.rn.os);
       if(g.p==='oct'){ drawFundus(bf,q('fu',os?34:21)); drawOCT(v,q('oct',os?9:7),bf); } }); return; }
